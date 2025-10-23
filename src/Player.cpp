@@ -66,7 +66,6 @@ bool Player::Update(float dt)
 	// Move left/right
 	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_A) == KEY_REPEAT) {
 		velocity.x = -speed;
-		//L10: TODO 6: Update the animation based on the player's state
 		anims.SetCurrent("move");
 	}
 	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_D) == KEY_REPEAT) {
@@ -77,15 +76,7 @@ bool Player::Update(float dt)
 
 	// Jump (impulse once)
 	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_SPACE) == KEY_DOWN && isJumping == false) {
-		physics->ApplyLinearImpulseToCenter(pbody, 0.0f, -jumpForce, true);
-		//L10: TODO 6: Update the animation based on the player's state
-		anims.SetCurrent("jump");
-		isJumping = true;
-	}
-
-	// Preserve vertical speed while jumping
-	if (isJumping == true) {
-		velocity.y = physics->GetYVelocity(pbody);
+		Jump(physics);
 	}
 
 	// Apply velocity via helper
@@ -162,4 +153,22 @@ void Player::OnCollisionEnd(PhysBody* physA, PhysBody* physB)
 		break;
 	}
 }
+
+void Player::Jump(Physics* physics)
+{
+	physics->ApplyLinearImpulseToCenter(pbody, 0.0f, -jumpForce, true);
+	anims.SetCurrent("jump");
+	isJumping = true;
+
+	if (isJumping == true) {
+		velocity.y = physics->GetYVelocity(pbody);
+	}
+}
+
+void Player::Move(Physics physics)
+{
+
+}
+
+
 

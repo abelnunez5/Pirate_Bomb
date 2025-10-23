@@ -23,6 +23,10 @@ public:
 
 	bool CleanUp();
 
+	void Jump(Physics* physics);
+
+	void Move(Physics physics);
+
 	// L08 TODO 6: Define OnCollision function for the player. 
 	void OnCollision(PhysBody* physA, PhysBody* physB);
 	void OnCollisionEnd(PhysBody* physA, PhysBody* physB);
