@@ -33,7 +33,7 @@ bool Player::Start() {
 	texture = Engine::GetInstance().textures->Load("Assets/Textures/player2_spritesheet.png");
 
 	//L10: TODO 3: Load the spritesheet animations from the TSX file
-	std::unordered_map<int, std::string> animNames = { {0,"idle"},{11,"move"},{22,"jump"} };
+	std::unordered_map<int, std::string> animNames = { {0,"idle"},{8,"move"},{16,"jumpPre"},{17,"jump"},{20,"fall"},{22,"ground"},{24,"hit"},{29,"deadHit"},{32,"deadGround"},{35,"doorIn"},{49,"doorOut"} };
 	anims.LoadFromTSX("Assets/Textures/PLayer2_Spritesheet.tsx", animNames);
 	anims.SetCurrent("idle");
 
