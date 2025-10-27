@@ -23,9 +23,17 @@ public:
 
 	bool CleanUp();
 
-	void Jump(Physics* physics);
+	void Jump();
 
-	void Move(Physics physics);
+	void Move();
+
+	void GetPhysicsValues();
+
+	void Teleport();
+
+	void ApplyPhysics();
+
+	void Draw(float dt);
 
 	// L08 TODO 6: Define OnCollision function for the player. 
 	void OnCollision(PhysBody* physA, PhysBody* physB);
@@ -46,7 +54,7 @@ public:
 	PhysBody* pbody;
 	float jumpForce = 2.5f; // The force to apply when jumping
 	bool isJumping = false; // Flag to check if the player is currently jumping
-
+	bool facingRight = true;
 private: 
 	b2Vec2 velocity;
 	// L10: TODO 4: Declare an AnimationSet to hold all player animations
