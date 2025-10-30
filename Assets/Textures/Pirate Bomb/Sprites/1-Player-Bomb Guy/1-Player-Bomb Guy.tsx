@@ -59,13 +59,13 @@
    <frame tileid="17" duration="50"/>
    <frame tileid="17" duration="50"/>
    <frame tileid="18" duration="50"/>
-   <frame tileid="19" duration="50"/>
+   <frame tileid="19" duration="400"/>
   </animation>
  </tile>
  <tile id="20">
   <animation>
    <frame tileid="20" duration="50"/>
-   <frame tileid="21" duration="50"/>
+   <frame tileid="21" duration="400"/>
   </animation>
  </tile>
  <tile id="22">

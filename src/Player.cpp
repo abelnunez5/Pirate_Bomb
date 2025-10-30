@@ -31,17 +31,17 @@ bool Player::Awake() {
 bool Player::Start() {
 
 	// load
-	std::unordered_map<int, std::string> aliases = { {0,"idle"},{11,"move"},{22,"jump"} };
-	anims.LoadFromTSX("Assets/Textures/PLayer2_Spritesheet.tsx", aliases);
+	std::unordered_map<int, std::string> aliases = { {0,"idle"},{8,"move"},{16,"preparaSalto?"},{17,"saltoPaArriba"},{20,"caída"},{22,"aterrizaje"} };
+	anims.LoadFromTSX("Assets/Textures/Pirate Bomb/Sprites/1-Player-Bomb Guy/1-Player-Bomb Guy.tsx", aliases);
 	anims.SetCurrent("idle");
 
 	//L03: TODO 2: Initialize Player parameters
-	texture = Engine::GetInstance().textures->Load("Assets/Textures/player2_spritesheet.png");
+	texture = Engine::GetInstance().textures->Load("Assets/Textures/Pirate Bomb/Sprites/1-Player-Bomb Guy/1-Player-Bomb Guy.png");
 
 	// L08 TODO 5: Add physics to the player - initialize physics body
 	//Engine::GetInstance().textures->GetSize(texture, texW, texH);
-	texW = 32;
-	texH = 32;
+	texW = 58;
+	texH = 58;
 	pbody = Engine::GetInstance().physics->CreateCircle((int)position.getX(), (int)position.getY(), texW / 2, bodyType::DYNAMIC);
 
 	// L08 TODO 6: Assign player class (using "this") to the listener of the pbody. This makes the Physics module to call the OnCollision method
@@ -87,12 +87,24 @@ void Player::Move() {
 	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_A) == KEY_REPEAT) {
 		facingRight = false;
 		velocity.x = -speed;
-		anims.SetCurrent("move");
-	}
+		if (!isJumping)
+		{
+			anims.SetCurrent("move");
+		}
+	} else
 	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_D) == KEY_REPEAT) {
 		facingRight = true;
 		velocity.x = speed;
-		anims.SetCurrent("move");
+		if (!isJumping)
+		{
+			anims.SetCurrent("move");
+		}
+	}
+	else {
+		if (!isJumping)
+		{
+			anims.SetCurrent("idle");
+		}
 	}
 }
 
@@ -100,7 +112,10 @@ void Player::Jump() {
 	// This function can be used for more complex jump logic if needed
 	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_SPACE) == KEY_DOWN && isJumping == false) {
 		Engine::GetInstance().physics->ApplyLinearImpulseToCenter(pbody, 0.0f, -jumpForce, true);
-		anims.SetCurrent("jump");
+		anims.SetCurrent("preparaSalto?");
+		anims.SetCurrent("saltoPaArriba");
+		int x, y;
+		pbody->GetPosition(x, y);
 		isJumping = true;
 	}
 }
@@ -118,8 +133,8 @@ void Player::ApplyPhysics() {
 void Player::Draw(float dt) {
 
 	anims.Update(dt);
-	const SDL_Rect& animFrame = anims.GetCurrentFrame();
 
+	const SDL_Rect& animFrame = anims.GetCurrentFrame();
 	// Update render position using your PhysBody helper
 	int x, y;
 	pbody->GetPosition(x, y);
@@ -176,8 +191,7 @@ void Player::OnCollision(PhysBody* physA, PhysBody* physB) {
 	}
 }
 
-void Player::OnCollisionEnd(PhysBody* physA, PhysBody* physB)
-{
+void Player::OnCollisionEnd(PhysBody* physA, PhysBody* physB) {
 	switch (physB->ctype)
 	{
 	case ColliderType::PLATFORM:
@@ -192,4 +206,9 @@ void Player::OnCollisionEnd(PhysBody* physA, PhysBody* physB)
 	default:
 		break;
 	}
+}
+
+void Player::Die() {
+
+
 }

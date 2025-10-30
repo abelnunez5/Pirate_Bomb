@@ -33,6 +33,8 @@ public:
 
 	void ApplyPhysics();
 
+	void Die();
+
 	void Draw(float dt);
 
 	// L08 TODO 6: Define OnCollision function for the player. 
@@ -52,7 +54,7 @@ public:
 
 	// L08 TODO 5: Add physics to the player - declare a Physics body
 	PhysBody* pbody;
-	float jumpForce = 2.5f; // The force to apply when jumping
+	float jumpForce = 9.2f; // The force to apply when jumping
 	bool isJumping = false; // Flag to check if the player is currently jumping
 	bool facingRight = true;
 private: 
