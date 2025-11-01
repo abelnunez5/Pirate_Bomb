@@ -46,7 +46,10 @@ bool Scene::Start()
 	//L06 TODO 3: Call the function to load the map. 
 	//Engine::GetInstance().map->Load("Assets/Maps/", "MapTemplate.tmx");
 	Engine::GetInstance().map->Load("Assets/Textures/Pirate Bomb/Sprites/8-Tile-Sets/", "Map.tmx");
-	
+
+	debugMenuTexture = Engine::GetInstance().textures->Load("Assets/Textures/DebugMenu.png");
+	Engine::GetInstance().textures->GetSize(debugMenuTexture, debugMenuW, debugMenuH);
+
 	return true;
 }
 
@@ -74,6 +77,30 @@ bool Scene::Update(float dt)
 	if(Engine::GetInstance().input.get()->GetKey(SDL_SCANCODE_RIGHT) == KEY_REPEAT)
 		Engine::GetInstance().render.get()->camera.x += (int)ceil(camSpeed * dt);
 
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_H) == KEY_DOWN)
+	{
+		showDebugMenu = !showDebugMenu;
+	}
+
+	if (Engine::GetInstance().input.get()->GetKey(SDL_SCANCODE_F9) == KEY_DOWN)	
+	{
+		Engine::GetInstance().render->debugDraw = !Engine::GetInstance().render->debugDraw;
+	}
+
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_F11) == KEY_DOWN)
+	{
+		if (Engine::GetInstance().GetTargetFrameRate() == 30)
+		{
+			Engine::GetInstance().SetTargetFrameRate(60);
+			LOG("Límite de FPS: 60");
+		}
+		else
+		{
+			Engine::GetInstance().SetTargetFrameRate(30);
+			LOG("Límite de FPS: 30");
+		}
+	}	
+
 	return true;
 }
 
@@ -85,6 +112,16 @@ bool Scene::PostUpdate()
 	if(Engine::GetInstance().input->GetKey(SDL_SCANCODE_ESCAPE) == KEY_DOWN)
 		ret = false;
 
+	if (showDebugMenu && debugMenuTexture != nullptr)
+	{
+		int screenW = Engine::GetInstance().render->camera.w;
+
+		int x = (screenW / Engine::GetInstance().window->GetScale()) - debugMenuW - 10;
+		int y = 10;
+
+		Engine::GetInstance().render->DrawTexture(debugMenuTexture, x, y, NULL, 0.0f);
+	}
+
 	return ret;
 }
 
@@ -92,6 +129,8 @@ bool Scene::PostUpdate()
 bool Scene::CleanUp()
 {
 	LOG("Freeing scene");
+
+	Engine::GetInstance().textures->UnLoad(debugMenuTexture);
 
 	return true;
 }

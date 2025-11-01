@@ -45,6 +45,9 @@ public:
 		return dt;
 	}
 
+	int GetTargetFrameRate() const;
+	void SetTargetFrameRate(int rate);
+
 private:
 
 	// Private constructor to prevent instantiation
@@ -99,8 +102,7 @@ public:
 	std::shared_ptr<EntityManager> entityManager;
 	std::shared_ptr<Map> map;
 	// L08: TODO 2: Add Physics module
-	std::shared_ptr<Physics> physics;
-
+	std::shared_ptr<Physics> physics;	
 
 private: 
 

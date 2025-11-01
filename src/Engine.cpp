@@ -297,4 +297,17 @@ bool Engine::LoadConfig()
     return ret;
 }
 
+int Engine::GetTargetFrameRate() const
+{
+    return targetFrameRate;
+}
+
+void Engine::SetTargetFrameRate(int rate)
+{
+    if (rate > 0)
+    {
+        targetFrameRate = rate;
+    }
+}
+
 

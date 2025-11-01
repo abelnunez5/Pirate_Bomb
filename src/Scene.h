@@ -36,4 +36,9 @@ private:
 
 	//L03: TODO 3b: Declare a Player attribute
 	std::shared_ptr<Player> player;
+
+	bool showDebugMenu = false;
+	SDL_Texture* debugMenuTexture = nullptr;
+	int debugMenuW = 0;
+	int debugMenuH = 0;
 };
