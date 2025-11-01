@@ -7,6 +7,7 @@
 #include "Physics.h"
 
 #include <math.h>
+#include <vector>
 
 Map::Map() : Module(), mapLoaded(false)
 {
@@ -40,8 +41,11 @@ bool Map::Update(float dt)
         // L07 TODO 5: Prepare the loop to draw all tiles in a layer + DrawTexture()
         // iterate all tiles in a layer
         for (const auto& mapLayer : mapData.layers) {
+
+            Properties::Property* drawProp = mapLayer->properties.GetProperty("Draw"); //
+
             //L09 TODO 7: Check if the property Draw exist get the value, if it's true draw the lawyer
-            if (mapLayer->properties.GetProperty("Draw") != NULL && mapLayer->properties.GetProperty("Draw")->value == true) {
+            if (drawProp == NULL || (drawProp != NULL && drawProp->value == true)) {
                 for (int i = 0; i < mapData.width; i++) {
                     for (int j = 0; j < mapData.height; j++) {
 
@@ -53,7 +57,8 @@ bool Map::Update(float dt)
                         //Check if the gid is different from 0 - some tiles are empty
                         if (gid != 0) {
                             //L09: TODO 3: Obtain the tile set using GetTilesetFromTileId
-                            TileSet* tileSet = mapData.tilesets.front();
+                            TileSet* tileSet = GetTilesetFromTileId(gid);
+
                             if (tileSet != nullptr) {
                                 //Get the Rect from the tileSetTexture;
                                 SDL_Rect tileRect = tileSet->GetRect(gid);
@@ -75,9 +80,15 @@ bool Map::Update(float dt)
 // L09: TODO 2: Implement function to the Tileset based on a tile id
 TileSet* Map::GetTilesetFromTileId(int gid) const
 {
-	TileSet* set = nullptr;
+    for (auto it = mapData.tilesets.rbegin(); it != mapData.tilesets.rend(); ++it)
+    {
+        if (gid >= (*it)->firstGid)
+        {
+            return *it;
+        }
+    }
 
-    return set;
+    return nullptr;
 }
 
 // Called before quitting
@@ -179,14 +190,121 @@ bool Map::Load(std::string path, std::string fileName)
         // Later you can create a function here to load and create the colliders from the map
 
         //Iterate the layer and create colliders
-        for (const auto& mapLayer : mapData.layers) {
-            if (mapLayer->name == "Collisions") {
+        for (const auto& mapLayer : mapData.layers) 
+        {
+            if (mapLayer->name == "Platforms") 
+            {
+                std::vector<std::vector<bool>> visited(mapData.height, std::vector<bool>(mapData.width, false));    // Creamos una cuadricula para ir guardando las tiles que ya hemos checkeado
+
                 for (int i = 0; i < mapData.width; i++) {
                     for (int j = 0; j < mapData.height; j++) {
+
                         int gid = mapLayer->Get(i, j);
-                        if (gid == 49) {
+                        if (gid != 0 && !visited[j][i]) // Se comprueba si la tile ha de tener colision y si ya la hemos checkeado
+                        {
+                            visited[j][i] = true;
+                            int currentWidth = 1;
+
+                            for (int k = i +1 ; k < mapData.width; ++k) // Intentamos ampliar el collider hacia la dcha
+                            {
+                                int next_gid = mapLayer->Get(k, j);
+                                if (next_gid != 0)  // Comprobamos si la siguiente tile ha de tener collider
+                                {
+                                    visited[j][k] = true;
+                                    currentWidth++;
+                                }
+                                else
+                                {
+                                    break;
+                                }
+                            }
+
+                            float colliderWidth = (float)currentWidth * mapData.tileWidth;
+                            float colliderHeight = 10.0f;
+
                             Vector2D mapCoord = MapToWorld(i, j);
-                            PhysBody* c1 = Engine::GetInstance().physics.get()->CreateRectangle(mapCoord.getX()+ mapData.tileWidth/2, mapCoord.getY()+ mapData.tileHeight/2, mapData.tileWidth, mapData.tileHeight, STATIC);
+
+                            float centerX = mapCoord.getX() + colliderWidth / 2.0f;
+                            float centerY = mapCoord.getY() + colliderHeight / 2.0f;
+
+                            PhysBody* c1 = Engine::GetInstance().physics.get()->CreateRectangle(centerX, centerY, colliderWidth, colliderHeight, STATIC);
+                            c1->ctype = ColliderType::PLATFORM;
+                        }
+                    }
+                }
+            }
+            else if (mapLayer->name == "BaseMap")   // Logica para crear los colliders del mapa en base a su forma 
+            {
+                std::vector<std::vector<bool>> visited(mapData.height, std::vector<bool>(mapData.width, false));    // Creamos una cuadricula para ir guardando las tiles que ya hemos checkeado
+
+                for (int j = 0; j < mapData.height; ++j)
+                {
+                    for (int i = 0 ; i < mapData.width; ++i) 
+                    {
+                        int gid = mapLayer->Get(i, j);
+
+                        if (gid != 0 && !visited[j][i]) // Se comprueba si la tile ha de tener colision y si ya la hemos checkeado para empezar a definir el collider
+                        {
+                            int currentWidth = 0;
+
+                            for (int k = i; k < mapData.width; ++k) // Encontramos el ancho del collider
+                            {
+                                int next_gid = mapLayer->Get(k, j);
+
+                                if (next_gid != 0 && !visited[j][k])  // Comprobamos si la siguiente tile ha de tener collider y si ya se ha checkeado
+                                {
+                                    currentWidth++;
+                                }
+                                else
+                                {
+                                    break;
+                                }
+                            }
+
+                            int currentHeight = 1;
+
+                            for (int l = j + 1; l < mapData.height; ++l)    // Encontramos el alto del collider
+                            {
+                                bool rowIsSolid = true; // Asumimos que la fila es solida
+
+                                for (int m = i; m < i + currentWidth; ++m)  // Se comprueba la fila en base al ancho anterior
+                                {
+                                    int check_gid = mapLayer->Get(m, l);
+
+                                    if (check_gid == 0 || visited[l][m])    // Comprobamos si la siguiente tile ha de tener collider y si ya se ha checkeado
+                                    {
+                                        rowIsSolid = false;
+                                        break;
+                                    }
+                                }
+
+                                if (rowIsSolid)
+                                {
+                                    currentHeight++;
+                                }
+                                else
+                                {
+                                    break;
+                                }
+                            }
+
+                            for (int row = j; row < j + currentHeight; ++row)
+                            {
+                                for (int col = i; col < i + currentWidth; ++col)
+                                {
+                                    visited[row][col] = true;
+                                }
+                            }
+
+                            float colliderWidth = (float)currentWidth * mapData.tileWidth;
+                            float colliderHeight = (float)currentHeight * mapData.tileHeight;
+
+                            Vector2D startWorldPos = MapToWorld(i, j);
+
+                            float centerX = startWorldPos.getX() + (colliderWidth / 2.0f);
+                            float centerY = startWorldPos.getY() + (colliderHeight / 2.0f);
+
+                            PhysBody* c1 = Engine::GetInstance().physics.get()->CreateRectangle(centerX, centerY, colliderWidth, colliderHeight, STATIC);
                             c1->ctype = ColliderType::PLATFORM;
                         }
                     }
