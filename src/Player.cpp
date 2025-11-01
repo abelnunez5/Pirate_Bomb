@@ -31,9 +31,15 @@ bool Player::Awake() {
 bool Player::Start() {
 
 	// load
-	std::unordered_map<int, std::string> aliases = { {0,"idle"},{8,"move"},{16,"preparaSalto?"},{17,"saltoPaArriba"},{20,"caída"},{22,"aterrizaje"} };
+	std::unordered_map<int, std::string> aliases = { {0,"idle"},{8,"move"},{16,"preparaSalto?"},{17,"saltoPaArriba"},{20,"caida"},{22,"aterrizaje"} };
 	anims.LoadFromTSX("Assets/Textures/Pirate Bomb/Sprites/1-Player-Bomb Guy/1-Player-Bomb Guy.tsx", aliases);
 	anims.SetCurrent("idle");
+
+	anims.SetAnimationLoop("preparaSalto?", false);
+	anims.SetAnimationLoop("aterrizaje", false);
+
+	currentState = PlayerState::IDLE;
+	onGround = true;
 
 	//L03: TODO 2: Initialize Player parameters
 	texture = Engine::GetInstance().textures->Load("Assets/Textures/Pirate Bomb/Sprites/1-Player-Bomb Guy/1-Player-Bomb Guy.png");
@@ -42,29 +48,29 @@ bool Player::Start() {
 	//Engine::GetInstance().textures->GetSize(texture, texW, texH);
 	texW = 58;
 	texH = 58;
-	pbody = Engine::GetInstance().physics->CreateCircle((int)position.getX(), (int)position.getY(), texW / 2, bodyType::DYNAMIC);
-
+	pbody = Engine::GetInstance().physics->CreateRectangle((int)position.getX(), (int)position.getY(), 36, 53, bodyType::DYNAMIC);
+	pbody->SetFixedRotation(true);
 	// L08 TODO 6: Assign player class (using "this") to the listener of the pbody. This makes the Physics module to call the OnCollision method
 	pbody->listener = this;
-
 	// L08 TODO 7: Assign collider type
 	pbody->ctype = ColliderType::PLAYER;
 
 	//initialize audio effect
 	pickCoinFxId = Engine::GetInstance().audio->LoadFx("Assets/Audio/Fx/coin-collision-sound-342335.wav");
-
+	dieFxId = Engine::GetInstance().audio->LoadFx("Assets/Audio/Fx/Retro Swooosh 02.wav");
 	return true;
 }
 
 bool Player::Update(float dt)
 {
+
 	GetPhysicsValues();
 	Move();
 	Jump();
 	Teleport();
+	UpdateState(dt);
 	ApplyPhysics();
 	Draw(dt);
-
 	return true;
 }
 
@@ -82,51 +88,130 @@ void Player::GetPhysicsValues() {
 }
 
 void Player::Move() {
-
-	// Move left/right
 	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_A) == KEY_REPEAT) {
 		facingRight = false;
 		velocity.x = -speed;
-		if (!isJumping)
-		{
-			anims.SetCurrent("move");
-		}
-	} else
-	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_D) == KEY_REPEAT) {
+	}
+	else if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_D) == KEY_REPEAT) {
 		facingRight = true;
 		velocity.x = speed;
-		if (!isJumping)
-		{
-			anims.SetCurrent("move");
-		}
-	}
-	else {
-		if (!isJumping)
-		{
-			anims.SetCurrent("idle");
-		}
 	}
 }
 
 void Player::Jump() {
-	// This function can be used for more complex jump logic if needed
-	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_SPACE) == KEY_DOWN && isJumping == false) {
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_SPACE) == KEY_DOWN && onGround == true) {
 		Engine::GetInstance().physics->ApplyLinearImpulseToCenter(pbody, 0.0f, -jumpForce, true);
+
+		currentState = PlayerState::JUMP_PREPARE;
 		anims.SetCurrent("preparaSalto?");
-		anims.SetCurrent("saltoPaArriba");
-		int x, y;
-		pbody->GetPosition(x, y);
-		isJumping = true;
+		onGround = false;
+
 	}
+}
+
+void Player::UpdateState(float dt) {
+	float yVel = Engine::GetInstance().physics->GetYVelocity(pbody);
+
+	bool isMoving = (Engine::GetInstance().input->GetKey(SDL_SCANCODE_A) == KEY_REPEAT) || (Engine::GetInstance().input->GetKey(SDL_SCANCODE_D) == KEY_REPEAT);
+	// Máquina de estados
+
+	if (currentState == PlayerState::JUMP_FALL && onGround)
+	{
+		currentState = PlayerState::LANDING;
+		anims.SetCurrent("aterrizaje");
+	}
+	else if (onGround && yVel > 0.1f) 
+	{
+		onGround = false;
+	}
+
+	switch (currentState)
+	{
+	case PlayerState::IDLE:
+	
+		if (onGround && isMoving) {
+			currentState = PlayerState::MOVING;
+			anims.SetCurrent("move");
+		}
+		
+		else if (!onGround && yVel > 0.1f) {
+			currentState = PlayerState::JUMP_FALL;
+			anims.SetCurrent("caida");
+		}
+		break;
+
+	case PlayerState::MOVING:
+		
+		if (onGround && !isMoving) {
+			currentState = PlayerState::IDLE;
+			anims.SetCurrent("idle");
+		}
+	
+		else if (!onGround && yVel > 0.1f) {
+			currentState = PlayerState::JUMP_FALL;
+			anims.SetCurrent("caida");
+		}
+		break;
+
+	case PlayerState::JUMP_PREPARE:
+		if (anims.HasCurrentAnimationFinished())
+		{
+			currentState = PlayerState::JUMP_RISE;
+			anims.SetCurrent("saltoPaArriba");
+		}
+		break;
+
+	case PlayerState::JUMP_RISE:
+		if (yVel > 0.1f)
+		{
+			currentState = PlayerState::JUMP_FALL;
+			anims.SetCurrent("caida");
+		}
+		break;
+
+	case PlayerState::JUMP_FALL:
+	
+		break;
+
+	case PlayerState::LANDING:
+
+		if (anims.HasCurrentAnimationFinished())
+		{
+	
+			if (isMoving) {
+				currentState = PlayerState::MOVING;
+				anims.SetCurrent("move");
+			}
+			else {
+				currentState = PlayerState::IDLE;
+				anims.SetCurrent("idle");
+			}
+		}
+		break;
+	}
+
+	//Muerte por caida
+	if (position.getY() > 2000)
+	{
+		Engine::GetInstance().audio->PlayFx(dieFxId);
+		pbody->SetPosition(96, 96);
+
+		Engine::GetInstance().physics->SetLinearVelocity(pbody, { 0.0f, 0.0f });
+
+		currentState = PlayerState::IDLE;
+		anims.SetCurrent("idle");
+		onGround = true;
+	}
+
 }
 
 void Player::ApplyPhysics() {
 	// Preserve vertical speed while jumping
-	if (isJumping == true) {
+	if (onGround == false) {
 		velocity.y = Engine::GetInstance().physics->GetYVelocity(pbody);
 	}
 
-	// Apply velocity via helper
+	// Aplicar velocidad
 	Engine::GetInstance().physics->SetLinearVelocity(pbody, velocity);
 }
 
@@ -149,14 +234,13 @@ void Player::Draw(float dt) {
 		Engine::GetInstance().render->camera.x = -position.getX() + Engine::GetInstance().render->camera.w / 4;
 	}
 
-	// L10: TODO 5: Draw the player using the texture and the current animation frame
 	if (facingRight)
 	{
-		Engine::GetInstance().render->DrawTexture(texture, x - texW / 2, y - texH / 2, &animFrame, SDL_FLIP_HORIZONTAL);
+		Engine::GetInstance().render->DrawTexture(texture, x - texW / 2, y - texH / 2, &animFrame);
 	}
 	else
 	{
-		Engine::GetInstance().render->DrawTexture(texture, x - texW / 2, y - texH / 2, &animFrame );
+		Engine::GetInstance().render->DrawTexture(texture, x - texW / 2, y - texH / 2, &animFrame,1.0f, 0.0, INT_MAX, INT_MAX, SDL_FLIP_HORIZONTAL);
 	}
 	
 }
@@ -165,6 +249,7 @@ bool Player::CleanUp()
 {
 	LOG("Cleanup player");
 	Engine::GetInstance().textures->UnLoad(texture);
+	Engine::GetInstance().physics->DeletePhysBody(pbody);
 	return true;
 }
 
@@ -173,19 +258,38 @@ void Player::OnCollision(PhysBody* physA, PhysBody* physB) {
 	switch (physB->ctype)
 	{
 	case ColliderType::PLATFORM:
+	{ 
 		LOG("Collision PLATFORM");
-		//reset the jump flag when touching the ground
-		isJumping = false;
-		anims.SetCurrent("idle");
+		float yVel = Engine::GetInstance().physics->GetYVelocity(pbody);
+
+		if (yVel > 0.0f) {
+			onGround = true;
+		}
+
 		break;
+
+		//if (!onGround && yVel > 0)
+		//{
+		//	// Comprueba si ya estábamos en un estado de caída
+		//	if (currentState == PlayerState::JUMP_FALL || currentState == PlayerState::MOVING || currentState == PlayerState::IDLE)
+		//	{
+		//		currentState = PlayerState::LANDING;
+		//		anims.SetCurrent("aterrizaje");
+		//		onGround = true;
+		//	}
+		//}
+		//break;
+	}
 	case ColliderType::ITEM:
 		LOG("Collision ITEM");
 		Engine::GetInstance().audio->PlayFx(pickCoinFxId);
 		physB->listener->Destroy();
 		break;
+
 	case ColliderType::UNKNOWN:
 		LOG("Collision UNKNOWN");
 		break;
+
 	default:
 		break;
 	}
@@ -206,9 +310,4 @@ void Player::OnCollisionEnd(PhysBody* physA, PhysBody* physB) {
 	default:
 		break;
 	}
-}
-
-void Player::Die() {
-
-
 }

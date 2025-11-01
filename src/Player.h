@@ -31,9 +31,9 @@ public:
 
 	void Teleport();
 
-	void ApplyPhysics();
+	void UpdateState(float dt);
 
-	void Die();
+	void ApplyPhysics();
 
 	void Draw(float dt);
 
@@ -51,15 +51,26 @@ public:
 
 	//Audio fx
 	int pickCoinFxId;
-
+	int dieFxId;
 	// L08 TODO 5: Add physics to the player - declare a Physics body
 	PhysBody* pbody;
 	float jumpForce = 4.5f; // The force to apply when jumping
-	bool isJumping = false; // Flag to check if the player is currently jumping
+	
+	bool onGround = true;
 	bool facingRight = true;
 private: 
 	b2Vec2 velocity;
 	// L10: TODO 4: Declare an AnimationSet to hold all player animations
 	AnimationSet anims;
 
+	enum class PlayerState {
+		IDLE,
+		MOVING,
+		JUMP_PREPARE,
+		JUMP_RISE,
+		JUMP_FALL,
+		LANDING
+	};
+
+	PlayerState currentState = PlayerState::IDLE;
 };

@@ -23,7 +23,7 @@ public:
 private:
     std::vector<AnimFrame> frames_;
     int currentIndex_ = 0;
-    int timeInFrameMs_ = 0;
+    float timeInFrameMs_ = 0.0f;
     bool loop_ = true;
     bool finishedOnce_ = false;
 
@@ -45,6 +45,9 @@ public:
     const std::string& GetCurrentName() const;
 
     bool Has(const std::string& name) const;
+
+    bool HasCurrentAnimationFinished() const;
+    void SetAnimationLoop(const std::string& name, bool loop);
 
 private:
     int tileW_ = 0, tileH_ = 0, columns_ = 0;

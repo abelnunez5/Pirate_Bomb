@@ -45,7 +45,7 @@ public:
     float GetRotation() const;
     bool  Contains(int x, int y) const;
     int   RayCast(int x1, int y1, int x2, int y2, float& normal_x, float& normal_y) const;
-
+    void SetFixedRotation(bool fixed);
 public:
     b2BodyId body;              // id instead of pointer (v3.x)
     Entity* listener;

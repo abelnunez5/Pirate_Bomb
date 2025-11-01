@@ -17,7 +17,7 @@ void Animation::SetLoop(bool v) { loop_ = v; }
 
 void Animation::Reset() {
     currentIndex_ = 0;
-    timeInFrameMs_ = 0;
+    timeInFrameMs_ = 0.0f;
     finishedOnce_ = false;
 }
 
@@ -26,7 +26,7 @@ bool Animation::HasFinishedOnce() const { return finishedOnce_ && !loop_; }
 void Animation::Update(float dt) {
     if (frames_.empty()) return;
 
-    timeInFrameMs_ += static_cast<int>(dt);
+    timeInFrameMs_ += dt;
 
     while (timeInFrameMs_ >= frames_[currentIndex_].durationMs) {
         timeInFrameMs_ -= frames_[currentIndex_].durationMs;
@@ -144,4 +144,20 @@ const std::string& AnimationSet::GetCurrentName() const {
 
 bool AnimationSet::Has(const std::string& name) const {
     return clips_.find(name) != clips_.end();
+}
+
+bool AnimationSet::HasCurrentAnimationFinished() const {
+    if (Has(currentName_)) {
+        // Llama a la función de la animación individual
+        return clips_.at(currentName_).HasFinishedOnce();
+    }
+    // Si no existe la anim, asumimos que no ha terminado
+    return false;
+}
+
+void AnimationSet::SetAnimationLoop(const std::string& name, bool loop) {
+    if (Has(name)) {
+        // Llama a la función de la animación individual
+        clips_[name].SetLoop(loop);
+    }
 }

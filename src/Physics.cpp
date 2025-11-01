@@ -417,6 +417,11 @@ int PhysBody::RayCast(int x1, int y1, int x2, int y2, float& normal_x, float& no
     return int(floorf(res.fraction * distPixels));
 }
 
+void PhysBody::SetFixedRotation(bool fixed)
+{
+    b2Body_SetFixedRotation(body, fixed);
+}
+
 // --- helpers
 
 b2BodyType Physics::ToB2Type(bodyType t)

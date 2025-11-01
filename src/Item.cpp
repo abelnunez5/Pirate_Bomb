@@ -48,7 +48,7 @@ bool Item::Update(float dt)
 	position.setX((float)x);
 	position.setY((float)y);
 
-	Engine::GetInstance().render->DrawTexture(texture, x - texW / 2, y - texH / 2);
+	Engine::GetInstance().render->DrawTexture(texture, x - texW / 2, y - texH / 2, nullptr);
 
 	return true;
 }
