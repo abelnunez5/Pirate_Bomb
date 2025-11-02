@@ -79,7 +79,7 @@ bool Physics::PreUpdate()
     return ret;
 }
 
-PhysBody* Physics::CreateRectangle(int x, int y, int width, int height, bodyType type, int tag)
+PhysBody* Physics::CreateRectangle(int x, int y, int width, int height, bodyType type, int tag, float friction)
 {
         b2BodyDef def = b2DefaultBodyDef();
 
@@ -90,12 +90,17 @@ PhysBody* Physics::CreateRectangle(int x, int y, int width, int height, bodyType
 
         b2Polygon box = b2MakeBox(PIXEL_TO_METERS(width) * 0.5f, PIXEL_TO_METERS(height) * 0.5f);
         b2ShapeDef sdef = b2DefaultShapeDef();
-        sdef.density = 1.0f;
+
+        if (type == DYNAMIC)
+        {
+            sdef.density = 1.0f;
+        }
+        sdef.material.friction = friction;
+
         sdef.enableContactEvents = true;   // contact begin/end for this shape
         sdef.enableSensorEvents = true;    // so it can participate in sensor overlaps
 
         sdef.userData = reinterpret_cast<void*>(static_cast<uintptr_t>(tag));
-        
 
         b2CreatePolygonShape(b, &sdef, &box);
 
@@ -107,7 +112,7 @@ PhysBody* Physics::CreateRectangle(int x, int y, int width, int height, bodyType
         return pbody;
 }
 
-PhysBody* Physics::CreateCircle(int x, int y, int radious, bodyType type)
+PhysBody* Physics::CreateCircle(int x, int y, int radious, bodyType type, float friction)
 {
     b2BodyDef def = b2DefaultBodyDef();
     def.type = ToB2Type(type);
@@ -119,7 +124,13 @@ PhysBody* Physics::CreateCircle(int x, int y, int radious, bodyType type)
     circle.center = { 0.0f, 0.0f };
     circle.radius = PIXEL_TO_METERS(radious);
     b2ShapeDef sdef = b2DefaultShapeDef();
-    sdef.density = 1.0f;
+
+    if (type == DYNAMIC)
+    {
+        sdef.density = 1.0f;
+    }
+    sdef.material.friction = friction;
+
     sdef.enableContactEvents = true;
     sdef.enableSensorEvents = true;
 

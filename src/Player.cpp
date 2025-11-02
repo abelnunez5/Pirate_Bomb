@@ -59,13 +59,13 @@ bool Player::Start() {
 	//Engine::GetInstance().textures->GetSize(texture, texW, texH);
 	texW = 58;
 	texH = 58;
-	pbody = Engine::GetInstance().physics->CreateRectangle((int)position.getX(), (int)position.getY(), 36, 48, bodyType::DYNAMIC, PLAYER_BODY_TAG); // Pasas el tag
+	pbody = Engine::GetInstance().physics->CreateRectangle((int)position.getX(), (int)position.getY(), 36, 48, bodyType::DYNAMIC, PLAYER_BODY_TAG, 0.0f); // Pasas el tag
 	pbody->SetFixedRotation(true);
 	pbody->listener = this;
 	pbody->ctype = ColliderType::PLAYER;
 
 
-	int sensorWidth = 34; // Un poco más estrecho que el cuerpo (36)
+	int sensorWidth = 30; // Un poco más estrecho que el cuerpo (36)
 	int sensorHeight = 5; // Delgado
 
 	// Lo colocamos en la parte de abajo del cuerpo principal

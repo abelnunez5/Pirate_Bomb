@@ -68,8 +68,8 @@ public:
     bool CleanUp();
 
     // Create basic physics objects
-    PhysBody* CreateRectangle(int x, int y, int width, int height, bodyType type, int tag = 0);
-    PhysBody* CreateCircle(int x, int y, int radious, bodyType type);
+    PhysBody* CreateRectangle(int x, int y, int width, int height, bodyType type, int tag = 0, float friction = 0.2f);
+    PhysBody* CreateCircle(int x, int y, int radious, bodyType type, float friction = 0.2f);
     PhysBody* CreateRectangleSensor(int x, int y, int width, int height, bodyType type);
     PhysBody* CreateChain(int x, int y, int* points, int size, bodyType type);
 
