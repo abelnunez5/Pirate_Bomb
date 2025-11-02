@@ -39,6 +39,10 @@ bool Player::Start() {
 	anims.SetCurrent("idle");
 
 	anims.SetAnimationLoop("preparaSalto?", false);
+
+	anims.SetAnimationLoop("saltoPaArriba", false);
+	anims.SetAnimationLoop("caida", false);
+
 	anims.SetAnimationLoop("aterrizaje", false);
 
 	currentState = PlayerState::IDLE;
@@ -57,6 +61,7 @@ bool Player::Start() {
 	pbody->listener = this;
 	// L08 TODO 7: Assign collider type
 	pbody->ctype = ColliderType::PLAYER;
+
 
 	//initialize audio effect
 	pickCoinFxId = Engine::GetInstance().audio->LoadFx("Assets/Audio/Fx/coin-collision-sound-342335.wav");
@@ -91,6 +96,12 @@ void Player::GetPhysicsValues() {
 }
 
 void Player::Move() {
+
+	if (currentState == PlayerState::LANDING)
+	{
+		return;
+	}
+
 	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_A) == KEY_REPEAT) {
 		facingRight = false;
 		velocity.x = -speed;
@@ -123,9 +134,15 @@ void Player::UpdateState(float dt) {
 		currentState = PlayerState::LANDING;
 		anims.SetCurrent("aterrizaje");
 	}
-	else if (onGround && yVel > 0.1f) 
+	else if (currentState == PlayerState::JUMP_RISE && yVel < 0.1f) 
 	{
-		onGround = false;
+		currentState = PlayerState::JUMP_FALL;
+		anims.SetCurrent("caida");
+	}
+	else if ((currentState == PlayerState::IDLE || currentState == PlayerState::MOVING) &&  !onGround)
+	{
+		currentState = PlayerState::JUMP_FALL;
+		anims.SetCurrent("caida");
 	}
 
 	switch (currentState)
@@ -135,12 +152,7 @@ void Player::UpdateState(float dt) {
 		if (onGround && isMoving) {
 			currentState = PlayerState::MOVING;
 			anims.SetCurrent("move");
-		}
-		
-		else if (!onGround && yVel > 0.1f) {
-			currentState = PlayerState::JUMP_FALL;
-			anims.SetCurrent("caida");
-		}
+		}		
 		break;
 
 	case PlayerState::MOVING:
@@ -148,11 +160,6 @@ void Player::UpdateState(float dt) {
 		if (onGround && !isMoving) {
 			currentState = PlayerState::IDLE;
 			anims.SetCurrent("idle");
-		}
-	
-		else if (!onGround && yVel > 0.1f) {
-			currentState = PlayerState::JUMP_FALL;
-			anims.SetCurrent("caida");
 		}
 		break;
 
@@ -165,11 +172,11 @@ void Player::UpdateState(float dt) {
 		break;
 
 	case PlayerState::JUMP_RISE:
-		if (yVel > 0.1f)
+		/*if (yVel > 0.1f)
 		{
 			currentState = PlayerState::JUMP_FALL;
 			anims.SetCurrent("caida");
-		}
+		}*/
 		break;
 
 	case PlayerState::JUMP_FALL:
@@ -205,7 +212,6 @@ void Player::UpdateState(float dt) {
 		anims.SetCurrent("idle");
 		onGround = true;
 	}
-
 }
 
 void Player::ApplyPhysics() {
@@ -298,7 +304,7 @@ void Player::OnCollision(PhysBody* physA, PhysBody* physB) {
 		LOG("Collision PLATFORM");
 		float yVel = Engine::GetInstance().physics->GetYVelocity(pbody);
 
-		if (yVel > 0.0f) {
+		if (yVel >= 0.0f) {
 			onGround = true;
 		}
 
@@ -336,6 +342,7 @@ void Player::OnCollisionEnd(PhysBody* physA, PhysBody* physB) {
 	{
 	case ColliderType::PLATFORM:
 		LOG("End Collision PLATFORM");
+		onGround = false;
 		break;
 	case ColliderType::ITEM:
 		LOG("End Collision ITEM");

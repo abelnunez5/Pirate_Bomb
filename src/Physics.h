@@ -79,7 +79,7 @@ public:
 
     void DeletePhysBody(PhysBody* physBody);
     bool IsPendingToDelete(PhysBody* physBody);
-
+    
     // --- Velocity helpers (thin wrappers over Box2D 3.x C API)
     b2Vec2 GetLinearVelocity(const PhysBody* p) const;
     float  GetXVelocity(const PhysBody* p) const;
