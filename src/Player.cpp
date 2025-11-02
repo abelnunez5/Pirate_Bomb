@@ -12,6 +12,9 @@
 #include "EntityManager.h"
 #include "Map.h"
 
+#include <algorithm>
+#include <cmath>
+
 Player::Player() : Entity(EntityType::PLAYER)
 {
 	name = "Player";
@@ -227,12 +230,45 @@ void Player::Draw(float dt) {
 	position.setY((float)y);
 
 	//L10: TODO 7: Center the camera on the player
-	Vector2D mapSize = Engine::GetInstance().map->GetMapSizeInPixels();
+	/*Vector2D mapSize = Engine::GetInstance().map->GetMapSizeInPixels();
 	float limitLeft = Engine::GetInstance().render->camera.w / 4;
 	float limitRight = mapSize.getX() - Engine::GetInstance().render->camera.w * 3 / 4;
 	if (position.getX() - limitLeft > 0 && position.getX() < limitRight) {
 		Engine::GetInstance().render->camera.x = -position.getX() + Engine::GetInstance().render->camera.w / 4;
-	}
+	}*/
+
+	Vector2D mapSize = Engine::GetInstance().map->GetMapSizeInPixels();
+
+	float screenW = (float)Engine::GetInstance().render->camera.w;
+	float screenH = (float)Engine::GetInstance().render->camera.h;
+	
+	// Pos actual de la camara
+	float currentCamX = (float)Engine::GetInstance().render->camera.x;
+	float currentCamY = (float)Engine::GetInstance().render->camera.y;
+
+	float targetX = -position.getX() + (screenW / 2);	//	Posicion en x para centrar la camara
+	float targetY = -position.getY() + (screenH / 2);	//	Posicion en y para centrar la camara
+
+	float limitRight = std::max(0.0f, mapSize.getX() - screenW);	// Limite por la derecha
+	float limitBottom = std::max(0.0f, mapSize.getY() - screenH);	// Limite por abajo
+
+	//	Aplicar llos limites en horizontal
+	targetX = std::min(targetX, 0.0f);
+	targetX = std::max(targetX, -limitRight);
+
+	//	Aplicar llos limites en vertical
+	targetY = std::min(targetY, 0.0f);
+	targetY = std::max(targetY, -limitBottom);
+
+	float lerpSpeed = 5.0f;	// Subir para que el mov sea mas rapido o bajar para que sea mas lento
+	float smoothing = std::min(1.0f, lerpSpeed * (dt / 1000.0f));
+
+	float newCamX = currentCamX + (targetX - currentCamX) * smoothing;
+	float newCamY = currentCamY + (targetY - currentCamY) * smoothing;
+
+	Engine::GetInstance().render->camera.x = (int)newCamX;
+	Engine::GetInstance().render->camera.y = (int)newCamY;
+
 
 	if (facingRight)
 	{
