@@ -62,13 +62,8 @@ public:
 		}
 	}
 
-	virtual void OnCollision(PhysBody* physA, PhysBody* physB) {
-
-	};
-
-	virtual void OnCollisionEnd(PhysBody* physA, PhysBody* physB) {
-
-	};
+	virtual void OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB) {};
+	virtual void OnCollisionEnd(PhysBody* physA, int tagA, PhysBody* physB, int tagB) {};
 
 public:
 

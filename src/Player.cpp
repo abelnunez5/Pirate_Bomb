@@ -33,6 +33,9 @@ bool Player::Awake() {
 
 bool Player::Start() {
 
+#define PLAYER_BODY_TAG 1
+#define PLAYER_FEET_TAG 2
+
 	// load
 	std::unordered_map<int, std::string> aliases = { {0,"idle"},{8,"move"},{16,"preparaSalto?"},{17,"saltoPaArriba"},{20,"caida"},{22,"aterrizaje"} };
 	anims.LoadFromTSX("Assets/Textures/Pirate Bomb/Sprites/1-Player-Bomb Guy/1-Player-Bomb Guy.tsx", aliases);
@@ -41,12 +44,13 @@ bool Player::Start() {
 	anims.SetAnimationLoop("preparaSalto?", false);
 
 	anims.SetAnimationLoop("saltoPaArriba", false);
-	anims.SetAnimationLoop("caida", false);
+	/*anims.SetAnimationLoop("caida", false);*/
 
 	anims.SetAnimationLoop("aterrizaje", false);
 
 	currentState = PlayerState::IDLE;
 	onGround = true;
+	groundContacts_ = 0;
 
 	//L03: TODO 2: Initialize Player parameters
 	texture = Engine::GetInstance().textures->Load("Assets/Textures/Pirate Bomb/Sprites/1-Player-Bomb Guy/1-Player-Bomb Guy.png");
@@ -55,13 +59,26 @@ bool Player::Start() {
 	//Engine::GetInstance().textures->GetSize(texture, texW, texH);
 	texW = 58;
 	texH = 58;
-	pbody = Engine::GetInstance().physics->CreateRectangle((int)position.getX(), (int)position.getY(), 36, 53, bodyType::DYNAMIC);
+	pbody = Engine::GetInstance().physics->CreateRectangle((int)position.getX(), (int)position.getY(), 36, 48, bodyType::DYNAMIC, PLAYER_BODY_TAG); // Pasas el tag
 	pbody->SetFixedRotation(true);
-	// L08 TODO 6: Assign player class (using "this") to the listener of the pbody. This makes the Physics module to call the OnCollision method
 	pbody->listener = this;
-	// L08 TODO 7: Assign collider type
 	pbody->ctype = ColliderType::PLAYER;
 
+
+	int sensorWidth = 34; // Un poco más estrecho que el cuerpo (36)
+	int sensorHeight = 5; // Delgado
+
+	// Lo colocamos en la parte de abajo del cuerpo principal
+	int sensorOffsetY = (48 / 2) - (sensorHeight / 2);
+
+	Engine::GetInstance().physics->AddSensorFixture(
+		pbody,
+		sensorWidth,
+		sensorHeight,
+		0, // Sin offset en X
+		sensorOffsetY, // Offset en Y para ponerlo abajo
+		PLAYER_FEET_TAG // <- Le pasamos el tag de los pies
+	);
 
 	//initialize audio effect
 	pickCoinFxId = Engine::GetInstance().audio->LoadFx("Assets/Audio/Fx/coin-collision-sound-342335.wav");
@@ -119,7 +136,7 @@ void Player::Jump() {
 		currentState = PlayerState::JUMP_PREPARE;
 		anims.SetCurrent("preparaSalto?");
 		onGround = false;
-
+		groundContacts_ = 0;
 	}
 }
 
@@ -134,7 +151,7 @@ void Player::UpdateState(float dt) {
 		currentState = PlayerState::LANDING;
 		anims.SetCurrent("aterrizaje");
 	}
-	else if (currentState == PlayerState::JUMP_RISE && yVel < 0.1f) 
+	else if (currentState == PlayerState::JUMP_RISE && yVel > 0.1f) // <--- CAMBIADO de < a >
 	{
 		currentState = PlayerState::JUMP_FALL;
 		anims.SetCurrent("caida");
@@ -296,31 +313,30 @@ bool Player::CleanUp()
 }
 
 // L08 TODO 6: Define OnCollision function for the player. 
-void Player::OnCollision(PhysBody* physA, PhysBody* physB) {
-	switch (physB->ctype)
+void Player::OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB) {
+	int playerTag = (physA->ctype == ColliderType::PLAYER) ? tagA : tagB;
+	PhysBody* other = (physA->ctype == ColliderType::PLAYER) ? physB : physA;
+
+	// Usamos el 'other' en el switch, como antes
+	switch (other->ctype)
 	{
 	case ColliderType::PLATFORM:
-	{ 
-		LOG("Collision PLATFORM");
-		float yVel = Engine::GetInstance().physics->GetYVelocity(pbody);
-
-		if (yVel >= 0.0f) {
+	{
+		// --- ¡LÓGICA MODIFICADA! ---
+		// SOLO reaccionamos si la colisión fue con los PIES
+		if (playerTag == PLAYER_FEET_TAG)
+		{
+			LOG("Collision PLATFORM with FEET");
+			// Ya no necesitamos 'yVel', la posición del sensor es la prueba
+			groundContacts_++;
 			onGround = true;
 		}
-
+		else if (playerTag == PLAYER_BODY_TAG)
+		{
+			LOG("Collision PLATFORM with BODY (wall)");
+			// Si chocamos con el cuerpo, es una pared. No hacemos nada a 'onGround'.
+		}
 		break;
-
-		//if (!onGround && yVel > 0)
-		//{
-		//	// Comprueba si ya estábamos en un estado de caída
-		//	if (currentState == PlayerState::JUMP_FALL || currentState == PlayerState::MOVING || currentState == PlayerState::IDLE)
-		//	{
-		//		currentState = PlayerState::LANDING;
-		//		anims.SetCurrent("aterrizaje");
-		//		onGround = true;
-		//	}
-		//}
-		//break;
 	}
 	case ColliderType::ITEM:
 		LOG("Collision ITEM");
@@ -337,12 +353,26 @@ void Player::OnCollision(PhysBody* physA, PhysBody* physB) {
 	}
 }
 
-void Player::OnCollisionEnd(PhysBody* physA, PhysBody* physB) {
-	switch (physB->ctype)
+void Player::OnCollisionEnd(PhysBody* physA, int tagA, PhysBody* physB, int tagB) {
+	int playerTag = (physA->ctype == ColliderType::PLAYER) ? tagA : tagB;
+	PhysBody* other = (physA->ctype == ColliderType::PLAYER) ? physB : physA;
+
+	switch (other->ctype)
 	{
 	case ColliderType::PLATFORM:
-		LOG("End Collision PLATFORM");
-		onGround = false;
+
+		// --- ¡LÓGICA MODIFICADA! ---
+		// SOLO reaccionamos si los PIES dejan de tocar
+		if (playerTag == PLAYER_FEET_TAG)
+		{
+			LOG("End Collision PLATFORM with FEET");
+			if (groundContacts_ > 0) {
+				groundContacts_--;
+			}
+			if (groundContacts_ == 0) {
+				onGround = false;
+			}
+		}
 		break;
 	case ColliderType::ITEM:
 		LOG("End Collision ITEM");

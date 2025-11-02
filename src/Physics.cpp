@@ -79,27 +79,32 @@ bool Physics::PreUpdate()
     return ret;
 }
 
-PhysBody* Physics::CreateRectangle(int x, int y, int width, int height, bodyType type)
+PhysBody* Physics::CreateRectangle(int x, int y, int width, int height, bodyType type, int tag)
 {
-    b2BodyDef def = b2DefaultBodyDef();
-    def.type = ToB2Type(type);
-    def.position = { PIXEL_TO_METERS(x), PIXEL_TO_METERS(y) };
+        b2BodyDef def = b2DefaultBodyDef();
 
-    b2BodyId b = b2CreateBody(world, &def);
+        def.type = ToB2Type(type);
+        def.position = { PIXEL_TO_METERS(x), PIXEL_TO_METERS(y) };
 
-    b2Polygon box = b2MakeBox(PIXEL_TO_METERS(width) * 0.5f, PIXEL_TO_METERS(height) * 0.5f);
-    b2ShapeDef sdef = b2DefaultShapeDef();
-    sdef.density = 1.0f;
-    sdef.enableContactEvents = true;   // contact begin/end for this shape
-    sdef.enableSensorEvents = true;   // so it can participate in sensor overlaps
+        b2BodyId b = b2CreateBody(world, &def);
 
-    b2CreatePolygonShape(b, &sdef, &box);
+        b2Polygon box = b2MakeBox(PIXEL_TO_METERS(width) * 0.5f, PIXEL_TO_METERS(height) * 0.5f);
+        b2ShapeDef sdef = b2DefaultShapeDef();
+        sdef.density = 1.0f;
+        sdef.enableContactEvents = true;   // contact begin/end for this shape
+        sdef.enableSensorEvents = true;    // so it can participate in sensor overlaps
 
-    PhysBody* pbody = new PhysBody();
-    pbody->body = b;
-    b2Body_SetUserData(b, ToUserData(pbody));
+        sdef.userData = reinterpret_cast<void*>(static_cast<uintptr_t>(tag));
+        
 
-    return pbody;
+        b2CreatePolygonShape(b, &sdef, &box);
+
+        PhysBody* pbody = new PhysBody();
+        pbody->body = b;
+
+        b2Body_SetUserData(b, ToUserData(pbody));
+
+        return pbody;
 }
 
 PhysBody* Physics::CreateCircle(int x, int y, int radious, bodyType type)
@@ -179,7 +184,35 @@ PhysBody* Physics::CreateChain(int x, int y, int* points, int size, bodyType typ
     return pbody;
 }
 
-// 
+void Physics::AddSensorFixture(PhysBody* pbody, int width, int height, int offsetX, int offsetY, int tag)
+{
+    if (!pbody) return;
+
+    b2BodyId b = pbody->body;
+
+    // --- ¡SECCIÓN CORREGIDA! ---
+    // Usamos b2MakeOffsetBox para crear una caja ya desplazada
+    // En lugar de crearla y luego intentar mover su centro
+    b2Vec2 center = { PIXEL_TO_METERS(offsetX), PIXEL_TO_METERS(offsetY) };
+    float hx = PIXEL_TO_METERS(width) * 0.5f;
+    float hy = PIXEL_TO_METERS(height) * 0.5f;
+	b2Rot rot = { cosf(0.0f), sinf(0.0f) }; 
+    b2Polygon box = b2MakeOffsetBox(hx, hy, center, rot); // 0.0f es el ángulo
+    // --- FIN DE LA SECCIÓN CORREGIDA ---
+
+    b2ShapeDef sdef = b2DefaultShapeDef();
+    sdef.isSensor = true; // Es un sensor
+    sdef.enableContactEvents = true;
+    sdef.enableSensorEvents = true;
+
+    // Le asignamos el TAG (como en CreateRectangle)
+    sdef.userData = reinterpret_cast<void*>(static_cast<uintptr_t>(tag));
+
+    // Añade la forma (fixture) al cuerpo
+    b2CreatePolygonShape(b, &sdef, &box);
+}
+
+
 bool Physics::PostUpdate()
 {
     bool ret = true;
@@ -244,6 +277,39 @@ bool Physics::CleanUp()
     return true;
 }
 
+//void Physics::BeginContact(b2ShapeId shapeA, b2ShapeId shapeB)
+//{
+//    if (!b2Shape_IsValid(shapeA) || !b2Shape_IsValid(shapeB)) return;
+//
+//    b2BodyId bodyA = b2Shape_GetBody(shapeA);
+//    b2BodyId bodyB = b2Shape_GetBody(shapeB);
+//    if (B2_IS_NULL(bodyA) || B2_IS_NULL(bodyB)) return;
+//
+//    PhysBody* physA = BodyToPhys(bodyA);
+//    PhysBody* physB = BodyToPhys(bodyB);
+//    if (!physA || !physB) return;                  // user data cleared
+//
+//    if (physA->listener && !IsPendingToDelete(physA)) physA->listener->OnCollision(physA, physB);
+//    if (physB->listener && !IsPendingToDelete(physB)) physB->listener->OnCollision(physB, physA);
+//}
+//
+//void Physics::EndContact(b2ShapeId shapeA, b2ShapeId shapeB)
+//{
+//    if (!b2Shape_IsValid(shapeA) || !b2Shape_IsValid(shapeB)) return;
+//
+//    b2BodyId bodyA = b2Shape_GetBody(shapeA);
+//    b2BodyId bodyB = b2Shape_GetBody(shapeB);
+//    if (B2_IS_NULL(bodyA) || B2_IS_NULL(bodyB)) return;
+//
+//    PhysBody* physA = BodyToPhys(bodyA);
+//    PhysBody* physB = BodyToPhys(bodyB);
+//    if (!physA || !physB) return;
+//    if (IsPendingToDelete(physA) || IsPendingToDelete(physB)) return;
+//
+//    if (physA->listener && !IsPendingToDelete(physA)) physA->listener->OnCollisionEnd(physA, physB);
+//    if (physB->listener && !IsPendingToDelete(physB)) physB->listener->OnCollisionEnd(physB, physA);
+//}
+
 void Physics::BeginContact(b2ShapeId shapeA, b2ShapeId shapeB)
 {
     if (!b2Shape_IsValid(shapeA) || !b2Shape_IsValid(shapeB)) return;
@@ -252,12 +318,33 @@ void Physics::BeginContact(b2ShapeId shapeA, b2ShapeId shapeB)
     b2BodyId bodyB = b2Shape_GetBody(shapeB);
     if (B2_IS_NULL(bodyA) || B2_IS_NULL(bodyB)) return;
 
-    PhysBody* physA = BodyToPhys(bodyA);
-    PhysBody* physB = BodyToPhys(bodyB);
+    PhysBody* physA = BodyToPhys(bodyA); //
+    PhysBody* physB = BodyToPhys(bodyB); //
     if (!physA || !physB) return;                  // user data cleared
 
-    if (physA->listener && !IsPendingToDelete(physA)) physA->listener->OnCollision(physA, physB);
-    if (physB->listener && !IsPendingToDelete(physB)) physB->listener->OnCollision(physB, physA);
+    // --- ¡CÓDIGO NUEVO! ---
+    // Obtenemos el userData de las FORMAS (shapes)
+    void* userDataA = b2Shape_GetUserData(shapeA);
+    void* userDataB = b2Shape_GetUserData(shapeB);
+
+    // Convertimos el puntero (void*) de vuelta al 'tag' (int)
+    int tagA = static_cast<int>(reinterpret_cast<uintptr_t>(userDataA));
+    int tagB = static_cast<int>(reinterpret_cast<uintptr_t>(userDataB));
+    // --- FIN CÓDIGO NUEVO ---
+
+
+    // --- LLAMADAS MODIFICADAS ---
+    if (physA->listener && !IsPendingToDelete(physA)) {
+        // ANTES: physA->listener->OnCollision(physA, physB);
+        // AHORA:
+        physA->listener->OnCollision(physA, tagA, physB, tagB);
+    }
+
+    if (physB->listener && !IsPendingToDelete(physB)) {
+        // ANTES: physB->listener->OnCollision(physB, physA);
+        // AHORA:
+        physB->listener->OnCollision(physB, tagB, physA, tagA);
+    }
 }
 
 void Physics::EndContact(b2ShapeId shapeA, b2ShapeId shapeB)
@@ -268,13 +355,34 @@ void Physics::EndContact(b2ShapeId shapeA, b2ShapeId shapeB)
     b2BodyId bodyB = b2Shape_GetBody(shapeB);
     if (B2_IS_NULL(bodyA) || B2_IS_NULL(bodyB)) return;
 
-    PhysBody* physA = BodyToPhys(bodyA);
-    PhysBody* physB = BodyToPhys(bodyB);
+    PhysBody* physA = BodyToPhys(bodyA); 
+    PhysBody* physB = BodyToPhys(bodyB); 
     if (!physA || !physB) return;
     if (IsPendingToDelete(physA) || IsPendingToDelete(physB)) return;
 
-    if (physA->listener && !IsPendingToDelete(physA)) physA->listener->OnCollisionEnd(physA, physB);
-    if (physB->listener && !IsPendingToDelete(physB)) physB->listener->OnCollisionEnd(physB, physA);
+    // --- ¡CÓDIGO NUEVO! ---
+    // Obtenemos el userData de las FORMAS (shapes)
+    void* userDataA = b2Shape_GetUserData(shapeA);
+    void* userDataB = b2Shape_GetUserData(shapeB);
+
+    // Convertimos el puntero (void*) de vuelta al 'tag' (int)
+    int tagA = static_cast<int>(reinterpret_cast<uintptr_t>(userDataA));
+    int tagB = static_cast<int>(reinterpret_cast<uintptr_t>(userDataB));
+    // --- FIN CÓDIGO NUEVO ---
+
+
+    // --- LLAMADAS MODIFICADAS ---
+    if (physA->listener && !IsPendingToDelete(physA)) {
+        // ANTES: physA->listener->OnCollisionEnd(physA, physB);
+        // AHORA:
+        physA->listener->OnCollisionEnd(physA, tagA, physB, tagB);
+    }
+
+    if (physB->listener && !IsPendingToDelete(physB)) {
+        // ANTES: physB->listener->OnCollisionEnd(physB, physA);
+        // AHORA:
+        physB->listener->OnCollisionEnd(physB, tagB, physA, tagA);
+    }
 }
 
 

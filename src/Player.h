@@ -38,8 +38,8 @@ public:
 	void Draw(float dt);
 
 	// L08 TODO 6: Define OnCollision function for the player. 
-	void OnCollision(PhysBody* physA, PhysBody* physB);
-	void OnCollisionEnd(PhysBody* physA, PhysBody* physB);
+	void OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB);
+	void OnCollisionEnd(PhysBody* physA, int tagA, PhysBody* physB, int tagB);
 
 public:
 
@@ -58,6 +58,8 @@ public:
 	
 	bool onGround = true;
 	bool facingRight = true;
+	int groundContacts_ = 0;
+
 private: 
 	b2Vec2 velocity;
 	// L10: TODO 4: Declare an AnimationSet to hold all player animations
