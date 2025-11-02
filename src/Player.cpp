@@ -374,12 +374,11 @@ void Player::OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB) {
 	{
 	case ColliderType::PLATFORM:
 	{
-		// --- ¡LÓGICA MODIFICADA! ---
-		// SOLO reaccionamos si la colisión fue con los PIES
+		// Solo reacciona si la colisión ha sido con los pies
 		if (playerTag == PLAYER_FEET_TAG)
 		{
 			LOG("Collision PLATFORM with FEET");
-			// Ya no necesitamos 'yVel', la posición del sensor es la prueba
+			
 			groundContacts_++;
 			onGround = true;
 			canDoubleJump = false;
@@ -416,8 +415,7 @@ void Player::OnCollisionEnd(PhysBody* physA, int tagA, PhysBody* physB, int tagB
 	{
 	case ColliderType::PLATFORM:
 
-		// --- ¡LÓGICA MODIFICADA! ---
-		// SOLO reaccionamos si los PIES dejan de tocar
+		// Solo reacciona si los pies dejan de tocar
 		if (playerTag == PLAYER_FEET_TAG)
 		{
 			LOG("End Collision PLATFORM with FEET");

@@ -1845,7 +1845,7 @@
    <tile/>
    <tile/>
    <tile/>
-   <tile/>
+   <tile gid="30"/>
    <tile/>
    <tile/>
    <tile/>
@@ -1943,7 +1943,7 @@
    <tile/>
    <tile/>
    <tile/>
-   <tile/>
+   <tile gid="29"/>
    <tile/>
    <tile/>
    <tile/>
@@ -1984,22 +1984,22 @@
    <tile/>
    <tile/>
    <tile/>
+   <tile/>
+   <tile gid="23"/>
    <tile gid="24"/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile/>
+   <tile gid="23"/>
    <tile gid="24"/>
-   <tile gid="24"/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
-   <tile/>
+   <tile gid="29"/>
    <tile/>
    <tile/>
    <tile/>
