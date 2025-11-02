@@ -82,6 +82,11 @@ bool Scene::Update(float dt)
 		showDebugMenu = !showDebugMenu;
 	}
 
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_F10) == KEY_DOWN)
+	{
+		player->ToggleGodMode();
+	}
+
 	if (Engine::GetInstance().input.get()->GetKey(SDL_SCANCODE_F9) == KEY_DOWN)	
 	{
 		Engine::GetInstance().render->debugDraw = !Engine::GetInstance().render->debugDraw;

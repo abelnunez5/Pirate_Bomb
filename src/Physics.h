@@ -95,6 +95,8 @@ public:
     // --- Impulse helper (handy for jumps/dashes)
     void   ApplyLinearImpulseToCenter(PhysBody* p, float ix, float iy, bool wake = true) const;
 
+    void SetBodyType(PhysBody* p, bodyType type) const;
+
 private:
     // helpers
     static b2BodyType ToB2Type(bodyType t);

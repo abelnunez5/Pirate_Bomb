@@ -471,6 +471,14 @@ void Physics::ApplyLinearImpulseToCenter(PhysBody* p, float ix, float iy, bool w
     b2Body_ApplyLinearImpulseToCenter(p->body, imp, wake);
 }
 
+void Physics::SetBodyType(PhysBody* p, bodyType type) const
+{
+    if (p && !B2_IS_NULL(p->body))
+    {
+        b2Body_SetType(p->body, ToB2Type(type));
+    }
+}
+
 //
 //--------------- PhysBody --------------------
 //

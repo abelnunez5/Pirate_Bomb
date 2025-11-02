@@ -109,12 +109,21 @@ void Player::Teleport() {
 void Player::GetPhysicsValues() {
 	// Read current velocity
 	velocity = Engine::GetInstance().physics->GetLinearVelocity(pbody);
-	velocity = { 0, velocity.y }; // Reset horizontal velocity by default, this way the player stops when no key is pressed
+	//velocity = { 0, velocity.y }; // Reset horizontal velocity by default, this way the player stops when no key is pressed
+
+	if (isGodMode)
+	{
+		velocity = { 0, 0 };
+	}
+	else
+	{
+		velocity = { 0, velocity.y };
+	}
 }
 
 void Player::Move() {
 
-	if (currentState == PlayerState::LANDING)
+	if (currentState == PlayerState::LANDING && !isGodMode)
 	{
 		return;
 	}
@@ -127,9 +136,23 @@ void Player::Move() {
 		facingRight = true;
 		velocity.x = speed;
 	}
+
+	if (isGodMode)
+	{
+		if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_W) == KEY_REPEAT)
+		{
+			velocity.y = -speed;
+		}
+		else if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_S) == KEY_REPEAT)
+		{
+			velocity.y = speed;
+		}
+	}
 }
 
 void Player::Jump() {
+	if (isGodMode) return;
+
 	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_SPACE) == KEY_DOWN && onGround == true) {
 		Engine::GetInstance().physics->ApplyLinearImpulseToCenter(pbody, 0.0f, -jumpForce, true);
 
@@ -141,6 +164,8 @@ void Player::Jump() {
 }
 
 void Player::UpdateState(float dt) {
+	if (isGodMode) return;
+
 	float yVel = Engine::GetInstance().physics->GetYVelocity(pbody);
 
 	bool isMoving = (Engine::GetInstance().input->GetKey(SDL_SCANCODE_A) == KEY_REPEAT) || (Engine::GetInstance().input->GetKey(SDL_SCANCODE_D) == KEY_REPEAT);
@@ -233,7 +258,8 @@ void Player::UpdateState(float dt) {
 
 void Player::ApplyPhysics() {
 	// Preserve vertical speed while jumping
-	if (onGround == false) {
+	if (onGround == false && !isGodMode) 
+	{
 		velocity.y = Engine::GetInstance().physics->GetYVelocity(pbody);
 	}
 
@@ -314,6 +340,8 @@ bool Player::CleanUp()
 
 // L08 TODO 6: Define OnCollision function for the player. 
 void Player::OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB) {
+	if (isGodMode) return;
+
 	int playerTag = (physA->ctype == ColliderType::PLAYER) ? tagA : tagB;
 	PhysBody* other = (physA->ctype == ColliderType::PLAYER) ? physB : physA;
 
@@ -354,6 +382,8 @@ void Player::OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB) {
 }
 
 void Player::OnCollisionEnd(PhysBody* physA, int tagA, PhysBody* physB, int tagB) {
+	if (isGodMode) return;
+
 	int playerTag = (physA->ctype == ColliderType::PLAYER) ? tagA : tagB;
 	PhysBody* other = (physA->ctype == ColliderType::PLAYER) ? physB : physA;
 
@@ -382,5 +412,24 @@ void Player::OnCollisionEnd(PhysBody* physA, int tagA, PhysBody* physB, int tagB
 		break;
 	default:
 		break;
+	}	
+}
+
+void Player::ToggleGodMode()
+{
+	isGodMode = !isGodMode;
+	if (isGodMode)
+	{
+		Engine::GetInstance().physics->SetBodyType(pbody, bodyType::KINEMATIC);
+		LOG("God Mode ON");
+	}
+	else
+	{
+		Engine::GetInstance().physics->SetBodyType(pbody, bodyType::DYNAMIC);
+		LOG("God Mode OFF");
 	}
 }
+
+
+
+

@@ -41,6 +41,8 @@ public:
 	void OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB);
 	void OnCollisionEnd(PhysBody* physA, int tagA, PhysBody* physB, int tagB);
 
+	void ToggleGodMode();
+
 public:
 
 	//Declare player parameters
@@ -59,6 +61,8 @@ public:
 	bool onGround = true;
 	bool facingRight = true;
 	int groundContacts_ = 0;
+
+	bool isGodMode = false;
 
 private: 
 	b2Vec2 velocity;
