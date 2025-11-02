@@ -50,6 +50,7 @@ bool Player::Start() {
 
 	currentState = PlayerState::IDLE;
 	onGround = true;
+	canDoubleJump = false;
 	groundContacts_ = 0;
 
 	//L03: TODO 2: Initialize Player parameters
@@ -91,7 +92,14 @@ bool Player::Update(float dt)
 
 	GetPhysicsValues();
 	Move();
-	Jump();
+	if (Jump())
+	{
+
+	}
+	else
+	{
+		DoubleJump();
+	}
 	Teleport();
 	UpdateState(dt);
 	ApplyPhysics();
@@ -150,17 +158,38 @@ void Player::Move() {
 	}
 }
 
-void Player::Jump() {
-	if (isGodMode) return;
+bool Player::Jump() {
+	if (isGodMode) return false;
 
 	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_SPACE) == KEY_DOWN && onGround == true) {
+		
 		Engine::GetInstance().physics->ApplyLinearImpulseToCenter(pbody, 0.0f, -jumpForce, true);
-
+		
 		currentState = PlayerState::JUMP_PREPARE;
 		anims.SetCurrent("preparaSalto?");
 		onGround = false;
+		canDoubleJump = true;
 		groundContacts_ = 0;
+		return true;
 	}
+	return false;
+}
+
+bool Player::DoubleJump() {
+	if (isGodMode) return false;
+	
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_SPACE) == KEY_DOWN && canDoubleJump == true && onGround == false)
+	{
+		Engine::GetInstance().physics->SetLinearVelocity(pbody, {0,0});
+		currentState = PlayerState::JUMP_PREPARE;
+		Engine::GetInstance().physics->ApplyLinearImpulseToCenter(pbody, 0.0f, -jumpForce, true);
+		anims.SetCurrent("preparaSalto?");
+		onGround = false;
+		canDoubleJump = false;
+		groundContacts_ = 0;
+		return true;
+	}
+	return false;		
 }
 
 void Player::UpdateState(float dt) {
@@ -214,15 +243,9 @@ void Player::UpdateState(float dt) {
 		break;
 
 	case PlayerState::JUMP_RISE:
-		/*if (yVel > 0.1f)
-		{
-			currentState = PlayerState::JUMP_FALL;
-			anims.SetCurrent("caida");
-		}*/
 		break;
 
 	case PlayerState::JUMP_FALL:
-	
 		break;
 
 	case PlayerState::LANDING:
@@ -253,6 +276,7 @@ void Player::UpdateState(float dt) {
 		currentState = PlayerState::IDLE;
 		anims.SetCurrent("idle");
 		onGround = true;
+		canDoubleJump = false;
 	}
 }
 
@@ -358,6 +382,7 @@ void Player::OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB) {
 			// Ya no necesitamos 'yVel', la posición del sensor es la prueba
 			groundContacts_++;
 			onGround = true;
+			canDoubleJump = false;
 		}
 		else if (playerTag == PLAYER_BODY_TAG)
 		{
@@ -401,6 +426,7 @@ void Player::OnCollisionEnd(PhysBody* physA, int tagA, PhysBody* physB, int tagB
 			}
 			if (groundContacts_ == 0) {
 				onGround = false;
+				canDoubleJump = true;
 			}
 		}
 		break;

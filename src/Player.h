@@ -23,7 +23,9 @@ public:
 
 	bool CleanUp();
 
-	void Jump();
+	bool Jump();
+
+	bool DoubleJump();
 
 	void Move();
 
@@ -61,7 +63,7 @@ public:
 	bool onGround = true;
 	bool facingRight = true;
 	int groundContacts_ = 0;
-
+	bool canDoubleJump = true;
 	bool isGodMode = false;
 
 private: 
