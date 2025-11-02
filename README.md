@@ -23,14 +23,7 @@ In this release, the following features and improvements have been implemented:
 
 - ✅ [Map layout & map collisions]
 - ✅ [Player logics integrations]
-- ⚙️ [Optimization or technical improvement]
-- 🐛 [Bug fix or polish]
-
-> Example:
-> - Added second level and boss enemy  
-> - Implemented save/load system  
-> - Improved pathfinding performance  
-> - Fixed player respawn issue  
+- 🐛 [Fixed player animations and collisions]
 
 ---
 
