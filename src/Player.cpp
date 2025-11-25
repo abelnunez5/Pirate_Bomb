@@ -11,6 +11,7 @@
 #include "Physics.h"
 #include "EntityManager.h"
 #include "Map.h"
+#include "Enemy.h"
 
 #include <algorithm>
 #include <cmath>

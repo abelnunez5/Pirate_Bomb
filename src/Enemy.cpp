@@ -1,0 +1,139 @@
+#include "Enemy.h"
+#include "Engine.h"
+#include "Textures.h"
+#include "Audio.h"
+#include "Input.h"
+#include "Render.h"
+#include "Scene.h"
+#include "Log.h"
+#include "Physics.h"
+#include "EntityManager.h"
+#include "Map.h"
+#include "Player.h"
+
+#include <algorithm>
+#include <cmath>
+
+
+Pickle::Pickle() : Entity(EntityType::ENEMY)
+{
+	name = "Pickle";
+}
+
+Pickle::~Pickle() {
+
+}
+
+bool Pickle::Awake() {
+	position = Vector2D(96, 96);
+	return true;
+}
+
+bool Pickle::Start() {
+
+	// load tsx with animations
+	std::unordered_map<int, std::string> aliases = { {0,"giro"},{8,"idle"},{16,"preparaSalto?"},{17,"saltoPaArriba"},{20,"caida"},{22,"aterrizaje"}, {24, "daño"}, {29,"daño_suelo"}, {32,"llora_suelo"}, {35,"chasing"}, {42,"escupe"}};
+	anims.LoadFromTSX("Assets/Textures/Pirate Bomb/Sprites/1-Player-Bomb Guy/1-Player-Bomb Guy.tsx", aliases);
+	anims.SetCurrent("idle");
+
+	anims.SetAnimationLoop("preparaSalto?", false);
+
+	anims.SetAnimationLoop("saltoPaArriba", false);
+
+	anims.SetAnimationLoop("aterrizaje", false);
+
+	anims.SetAnimationLoop("daño", false);
+
+	anims.SetAnimationLoop("daño_suelo", false);
+
+	anims.SetAnimationLoop("llora_suelo", false);
+
+	anims.SetAnimationLoop("chasing", false);
+
+	anims.SetAnimationLoop("escupe", false);
+
+	currentState = PickleState::IDLE;
+	
+	onGround = true;
+
+
+	
+	return true;
+}
+
+bool Pickle::Update(float dt) {
+	GetPhysicsValues();
+	Move();
+	ApplyPhysics();
+	Draw(dt);
+
+	return true;
+}
+
+void Pickle::GetPhysicsValues() {
+	// Read current velocity
+	velocity = Engine::GetInstance().physics->GetLinearVelocity(pbody);
+	velocity = { 0, velocity.y };
+}
+
+void Pickle::Move() {
+	velocity.x = -speed;
+}
+
+void Pickle::ApplyPhysics() {
+	// Preserve vertical speed while jumping
+	if (onGround == false)
+	{
+		velocity.y = Engine::GetInstance().physics->GetYVelocity(pbody);
+	}
+	// Aplicar velocidad
+	Engine::GetInstance().physics->SetLinearVelocity(pbody, velocity);
+}
+
+void Pickle::Draw(float dt) {
+	anims.Update(dt);
+	const SDL_Rect& animFrame = anims.GetCurrentFrame();
+	// Update render position using your PhysBody helper
+	int x, y;
+	pbody->GetPosition(x, y);
+	position.setX((float)x);
+	position.setY((float)y);
+	Engine::GetInstance().render->DrawTexture(texture, (int)position.getX() - animFrame.w / 2, (int)position.getY() - animFrame.h / 2, &animFrame, 1.0f, facingRight ? SDL_FLIP_NONE : SDL_FLIP_HORIZONTAL);
+}
+
+bool Pickle::CleanUp() {
+	LOG("Cleanup Pickle");
+	Engine::GetInstance().textures->UnLoad(texture);
+	Engine::GetInstance().physics->DeletePhysBody(pbody);
+	return true;
+}
+
+void Pickle::OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB) {
+	PhysBody* other = (physA == pbody) ? physB : physA;
+	switch (other->ctype)
+	{
+	case ColliderType::PLATFORM:
+	{
+		onGround = true;
+	}
+	break;
+	default:
+		break;
+	}
+}
+
+void Pickle::OnCollisionEnd(PhysBody* physA, int tagA, PhysBody* physB, int tagB) {
+	PhysBody* other = (physA == pbody) ? physB : physA;
+	switch (other->ctype)
+	{
+	case ColliderType::PLATFORM:
+	{
+		onGround = false;
+	}
+	break;
+	default:
+		break;
+	}
+}
+
+

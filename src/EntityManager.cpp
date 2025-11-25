@@ -1,5 +1,6 @@
 #include "EntityManager.h"
 #include "Player.h"
+#include "Enemy.h"
 #include "Engine.h"
 #include "Textures.h"
 #include "Scene.h"

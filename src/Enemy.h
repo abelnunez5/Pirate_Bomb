@@ -1,0 +1,74 @@
+#pragma once
+
+#include "Entity.h"
+#include "Animation.h"
+#include <box2d/box2d.h>
+#include <SDL3/SDL.h>
+
+struct SDL_Texture;
+
+class Pickle : public Entity
+{
+public:
+
+	Pickle();
+
+	virtual ~Pickle();
+
+	bool Awake();
+
+	bool Start();
+
+	bool Update(float dt);
+
+	bool CleanUp();
+
+	void Move();
+
+	void GetPhysicsValues();
+
+	void ApplyPhysics();
+
+	void Draw(float dt);
+
+	void OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB);
+	void OnCollisionEnd(PhysBody* physA, int tagA, PhysBody* physB, int tagB);
+
+public:
+	//Declare Pickle parameters
+	float speed = 5.0f;
+	SDL_Texture* texture = NULL;
+
+	int texW, texH;
+
+	//Audio fx
+
+	// 
+	PhysBody* pbody;
+	float jumpForce = 4.5f; // The force to apply when jumping
+
+	bool onGround = true;
+	bool facingRight = true;
+
+private:
+
+	b2Vec2 velocity;
+
+	AnimationSet anims;
+
+	enum class PickleState {
+		IDLE,
+		JUMP_PREPARE,
+		JUMP_RISE,
+		JUMP_FALL,
+		LANDING,
+		GIRO,
+		CHASING,
+		DAÑO,
+		DAÑO_SUELO,
+		SUELO_LLORA,
+		ESCUPE
+	};
+
+	PickleState currentState = PickleState::IDLE;
+};
