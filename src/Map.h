@@ -3,6 +3,7 @@
 #include "Module.h"
 #include <list>
 #include <vector>
+#include "Player.h"
 
 // L09: TODO 5: Add attributes to the property structure
 struct Properties
@@ -83,7 +84,6 @@ struct TileSet
 
         return rect;
     }
-
 };
 
 // L06: TODO 1: Create a struct needed to hold the information to Map node
@@ -135,6 +135,9 @@ public:
 	// L10: TODO 7: Create a method to get the map size in pixels
 	Vector2D GetMapSizeInPixels();
 
+    void LoadEntities(std::shared_ptr<Player>& player);
+    void SaveEntities(std::shared_ptr<Player> player);
+
 public: 
     std::string mapFileName;
     std::string mapPath;
@@ -143,4 +146,6 @@ private:
     bool mapLoaded;
     // L06: DONE 1: Declare a variable data of the struct MapData
     MapData mapData;
+
+    pugi::xml_document mapFileXML;
 };

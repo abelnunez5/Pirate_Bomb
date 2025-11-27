@@ -45,6 +45,9 @@ public:
 
 	void ToggleGodMode();
 
+	Vector2D GetPosition();
+	void SetPosition(Vector2D pos);
+
 public:
 
 	//Declare player parameters
