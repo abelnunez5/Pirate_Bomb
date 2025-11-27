@@ -47,6 +47,8 @@ bool Scene::Start()
 	//Engine::GetInstance().map->Load("Assets/Maps/", "MapTemplate.tmx");
 	Engine::GetInstance().map->Load("Assets/Textures/Pirate Bomb/Sprites/8-Tile-Sets/", "Map.tmx");
 
+	Engine::GetInstance().map->LoadEntities(player);
+
 	debugMenuTexture = Engine::GetInstance().textures->Load("Assets/Textures/DebugMenu.png");
 	Engine::GetInstance().textures->GetSize(debugMenuTexture, debugMenuW, debugMenuH);
 
@@ -116,6 +118,12 @@ bool Scene::PostUpdate()
 
 	if(Engine::GetInstance().input->GetKey(SDL_SCANCODE_ESCAPE) == KEY_DOWN)
 		ret = false;
+
+	if (player != nullptr)
+	{
+		float dt = Engine::GetInstance().GetDt();
+		player->Draw(dt);
+	}
 
 	if (showDebugMenu && debugMenuTexture != nullptr)
 	{

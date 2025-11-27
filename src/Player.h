@@ -48,6 +48,9 @@ public:
 	Vector2D GetPosition();
 	void SetPosition(Vector2D pos);
 
+	void SetRespawnPosition(Vector2D pos);
+	Vector2D GetRespawnPosition() const { return respawnPosition; }
+
 public:
 
 	//Declare player parameters
@@ -68,6 +71,8 @@ public:
 	int groundContacts_ = 0;
 	bool canDoubleJump = true;
 	bool isGodMode = false;
+
+	Vector2D respawnPosition;
 
 private: 
 	b2Vec2 velocity;

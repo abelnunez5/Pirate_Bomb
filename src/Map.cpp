@@ -123,7 +123,7 @@ bool Map::Load(std::string path, std::string fileName)
     mapPath = path;
     std::string mapPathName = mapPath + mapFileName;
 
-    pugi::xml_document mapFileXML;
+    mapFileXML.reset();
     pugi::xml_parse_result result = mapFileXML.load_file(mapPathName.c_str());
 
     if(result == NULL)
@@ -398,6 +398,15 @@ void Map::LoadEntities(std::shared_ptr<Player>& player) {
                     else {
                         player->SetPosition(Vector2D(x, y));
                     }
+                }
+                else if (entityType == "Enemy")
+                {
+                    // Para cargar a los enemigos cuando estén creo
+                }
+                else if (entityType == "Checkpoint")
+                {
+                    std::shared_ptr<Entity> checkpoint = Engine::GetInstance().entityManager->CreateEntity(EntityType::CHECKPOINT);
+                    checkpoint->position = Vector2D(x, y);
                 }
             }
         }

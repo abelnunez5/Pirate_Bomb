@@ -19,6 +19,7 @@
 Player::Player() : Entity(EntityType::PLAYER)
 {
 	name = "Player";
+	pbody = nullptr;
 }
 
 Player::~Player() {
@@ -28,8 +29,8 @@ Player::~Player() {
 bool Player::Awake() {
 
 	//L03: TODO 2: Initialize Player parameters
-	position = Vector2D(96, 96);
-	return true;
+	respawnPosition = Vector2D(96, 96);
+    return true;
 }
 
 bool Player::Start() {
@@ -104,7 +105,7 @@ bool Player::Update(float dt)
 	Teleport();
 	UpdateState(dt);
 	ApplyPhysics();
-	Draw(dt);
+	//Draw(dt);
 	return true;
 }
 
@@ -270,7 +271,9 @@ void Player::UpdateState(float dt) {
 	if (position.getY() > 2000)
 	{
 		Engine::GetInstance().audio->PlayFx(dieFxId);
-		pbody->SetPosition(96, 96);
+
+		//pbody->SetPosition(96, 96);
+		pbody->SetPosition((int)respawnPosition.getX(), (int)respawnPosition.getY());
 
 		Engine::GetInstance().physics->SetLinearVelocity(pbody, { 0.0f, 0.0f });
 
@@ -464,7 +467,19 @@ Vector2D Player::GetPosition() {
 }
 
 void Player::SetPosition(Vector2D pos) {
-	pbody->SetPosition((int)(pos.getX() + texW / 2), (int)(pos.getY() + texH / 2));
+	position = pos;
+	respawnPosition = pos;
+
+	if (pbody != nullptr)
+	{
+		pbody->SetPosition((int)pos.getX(), (int)pos.getY());
+	}
+}
+
+void Player::SetRespawnPosition(Vector2D pos)
+{
+	respawnPosition = pos;
+	LOG("Checkpoint reached! New respawn: %f, %f", pos.getX(), pos.getY());
 }
 
 

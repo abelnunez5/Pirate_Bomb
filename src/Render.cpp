@@ -120,6 +120,12 @@ void Render::ResetViewPort()
 // Blit to screen
 bool Render::DrawTexture(SDL_Texture* texture, int x, int y, const SDL_Rect* section, float speed, double angle, int pivotX, int pivotY, SDL_FlipMode flip) const
 {
+	if (texture == nullptr)
+	{
+		// LOG("Warning: Trying to draw a null texture"); 
+		return false;
+	}
+
 	bool ret = true;
 	int scale = Engine::GetInstance().window->GetScale();
 
@@ -138,7 +144,7 @@ bool Render::DrawTexture(SDL_Texture* texture, int x, int y, const SDL_Rect* sec
 		float tw = 0.0f, th = 0.0f;
 		if (!SDL_GetTextureSize(texture, &tw, &th))
 		{
-			LOG("SDL_GetTextureSize failed: %s", SDL_GetError());
+			LOG("SDL_Ge	tTextureSize failed: %s", SDL_GetError());
 			return false;
 		}
 		rect.w = tw * scale;
