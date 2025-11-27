@@ -32,8 +32,8 @@ bool Pickle::Awake() {
 bool Pickle::Start() {
 
 	// load tsx with animations
-	std::unordered_map<int, std::string> aliases = { {0,"giro"},{8,"idle"},{16,"preparaSalto?"},{17,"saltoPaArriba"},{20,"caida"},{22,"aterrizaje"}, {24, "daño"}, {29,"daño_suelo"}, {32,"llora_suelo"}, {35,"chasing"}, {42,"escupe"}};
-	anims.LoadFromTSX("Assets/Textures/Pirate Bomb/Sprites/1-Player-Bomb Guy/1-Player-Bomb Guy.tsx", aliases);
+	std::unordered_map<int, std::string> aliases = { {0,"giro"},{8,"idle"},{16,"preparaSalto?"},{17,"saltoPaArriba"},{20,"caida"},{22,"aterrizaje"}, {24, "daño"}, {29,"daño_suelo"}, {32,"llora_suelo"}, {35,"ataque"}, {42,"escupe"}};
+	anims.LoadFromTSX("Assets/Textures/Pirate Bomb/Sprites/3-Enemy-Cucumber/EnemyCucumber_SpriteSheet.tsx", aliases);
 	anims.SetCurrent("idle");
 
 	anims.SetAnimationLoop("preparaSalto?", false);
@@ -48,22 +48,28 @@ bool Pickle::Start() {
 
 	anims.SetAnimationLoop("llora_suelo", false);
 
-	anims.SetAnimationLoop("chasing", false);
+	anims.SetAnimationLoop("ataque", false);
 
 	anims.SetAnimationLoop("escupe", false);
 
 	currentState = PickleState::IDLE;
 	
+	texW = 64;
+	texH = 68;
+	pbody = Engine::GetInstance().physics->CreateRectangle((int)position.getX(), (int)position.getY(), 36, 48, bodyType::DYNAMIC, 1, 0.0f); // Pasas el tag
+	pbody->SetFixedRotation(true);
+	pbody->listener = this;
+	pbody->ctype = ColliderType::ENEMY;
+
+
 	onGround = true;
-
-
 	
 	return true;
 }
 
 bool Pickle::Update(float dt) {
 	GetPhysicsValues();
-	Move();
+	updateState(dt);
 	ApplyPhysics();
 	Draw(dt);
 
@@ -77,17 +83,75 @@ void Pickle::GetPhysicsValues() {
 }
 
 void Pickle::Move() {
-	velocity.x = -speed;
+	if (currentState == PickleState::IDLE && facingRight )
+	{
+		anims.SetCurrent("idle");
+		velocity.x = speed;
+	}
+	else if (currentState == PickleState::IDLE && !facingRight)
+	{
+		anims.SetCurrent("idle");
+		velocity.x = -speed;
+	}
 }
 
 void Pickle::ApplyPhysics() {
-	// Preserve vertical speed while jumping
 	if (onGround == false)
 	{
 		velocity.y = Engine::GetInstance().physics->GetYVelocity(pbody);
 	}
 	// Aplicar velocidad
 	Engine::GetInstance().physics->SetLinearVelocity(pbody, velocity);
+}
+
+void Pickle::updateState(float dt)
+{
+	switch (currentState)
+	{
+	case Pickle::PickleState::IDLE:
+		Move();
+		break;
+	case Pickle::PickleState::JUMP_PREPARE:
+		break;
+	case Pickle::PickleState::JUMP_RISE:
+		break;
+	case Pickle::PickleState::JUMP_FALL:
+		break;
+	case Pickle::PickleState::LANDING:
+		break;
+	case Pickle::PickleState::GIRO:
+		anims.SetCurrent("giro");
+
+		if (facingRight)
+		{
+			facingRight = false;
+		}
+		else
+		{
+			facingRight = true;
+		}
+
+
+		break;
+	case Pickle::PickleState::ATAQUE:
+		anims.SetCurrent("ataque");
+		break;
+	case Pickle::PickleState::CHASING:
+		anims.SetCurrent("idle");
+
+		break;
+	case Pickle::PickleState::DAÑO:
+		anims.SetCurrent("daño");
+		break;
+	case Pickle::PickleState::DAÑO_SUELO:
+		break;
+	case Pickle::PickleState::SUELO_LLORA:
+		break;
+	case Pickle::PickleState::ESCUPE:
+		break;
+	default:
+		break;
+	}
 }
 
 void Pickle::Draw(float dt) {

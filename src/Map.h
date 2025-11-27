@@ -123,9 +123,6 @@ public:
     // Load new map
     bool Load(std::string path, std::string mapFileName);
 
-    // L07: TODO 8: Create a method that translates x,y coordinates from map positions to world positions
-    Vector2D MapToWorld(int x, int y) const;
-
     // L09: TODO 2: Implement function to the Tileset based on a tile id
     TileSet* GetTilesetFromTileId(int gid) const;
 
@@ -135,8 +132,14 @@ public:
 	// L10: TODO 7: Create a method to get the map size in pixels
 	Vector2D GetMapSizeInPixels();
 
+
     void LoadEntities(std::shared_ptr<Player>& player);
     void SaveEntities(std::shared_ptr<Player> player);
+
+    Vector2D MapToWorld(int x, int y) const;
+    Vector2D WorldToMap(int x, int y);
+
+
 
 public: 
     std::string mapFileName;

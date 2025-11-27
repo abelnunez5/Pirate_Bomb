@@ -29,6 +29,8 @@ public:
 
 	void ApplyPhysics();
 
+	void updateState(float dt);
+
 	void Draw(float dt);
 
 	void OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB);
@@ -63,6 +65,7 @@ private:
 		JUMP_FALL,
 		LANDING,
 		GIRO,
+		ATAQUE,
 		CHASING,
 		DAÑO,
 		DAÑO_SUELO,
