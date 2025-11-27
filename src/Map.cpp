@@ -348,17 +348,6 @@ bool Map::Load(std::string path, std::string fileName)
     return ret;
 }
 
-// L07: TODO 8: Create a method that translates x,y coordinates from map positions to world positions
-Vector2D Map::MapToWorld(int x, int y) const
-{
-    Vector2D ret;
-
-    ret.setX((float)(x * mapData.tileWidth));
-    ret.setY((float)(y * mapData.tileHeight));
-
-    return ret;
-}
-
 // L09: TODO 6: Load a group of properties from a node and fill a list with it
 bool Map::LoadProperties(pugi::xml_node& node, Properties& properties)
 {
@@ -386,5 +375,22 @@ Vector2D Map::GetMapSizeInPixels()
 }
 
 
+Vector2D Map::MapToWorld(int x, int y) const
+{
+    Vector2D ret;
 
+    ret.setX((float)(x * mapData.tileWidth));
+    ret.setY((float)(y * mapData.tileHeight));
+
+    return ret;
+}
+
+Vector2D Map::WorldToMap(int x, int y) {
+
+    Vector2D ret(0, 0);
+    ret.setX((float)(x / mapData.tileWidth));
+    ret.setY((float)(y / mapData.tileHeight));
+
+    return ret;
+}
 
