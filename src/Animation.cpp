@@ -161,3 +161,13 @@ void AnimationSet::SetAnimationLoop(const std::string& name, bool loop) {
         clips_[name].SetLoop(loop);
     }
 }
+
+int AnimationSet::GetCurrentFrameIndex() const
+{
+    if (Has(currentName_))
+    {
+        return clips_.at(currentName_).GetCurrentFrameIndex();
+    }
+
+    return 0;
+}

@@ -29,6 +29,8 @@ enum class ColliderType {
     ITEM,
     PLATFORM,
     ENEMY,
+    CANON,
+    CANONBALL,
     CHECKPOINT,
     UNKNOWN
     // ..

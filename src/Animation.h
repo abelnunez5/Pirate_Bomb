@@ -20,6 +20,8 @@ public:
     const SDL_Rect& GetCurrentFrame() const;
     int GetFrameCount() const;
 
+    int GetCurrentFrameIndex() const { return currentIndex_; }
+
 private:
     std::vector<AnimFrame> frames_;
     int currentIndex_ = 0;
@@ -48,6 +50,8 @@ public:
 
     bool HasCurrentAnimationFinished() const;
     void SetAnimationLoop(const std::string& name, bool loop);
+
+    int GetCurrentFrameIndex() const;
 
 private:
     int tileW_ = 0, tileH_ = 0, columns_ = 0;

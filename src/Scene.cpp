@@ -79,6 +79,24 @@ bool Scene::Update(float dt)
 	if(Engine::GetInstance().input.get()->GetKey(SDL_SCANCODE_RIGHT) == KEY_REPEAT)
 		Engine::GetInstance().render.get()->camera.x += (int)ceil(camSpeed * dt);
 
+	if (Engine::GetInstance().input->GetMouseButtonDown(SDL_BUTTON_LEFT) == KEY_DOWN)
+	{
+		int mouseX, mouseY;
+		Engine::GetInstance().input->GetMousePosition(mouseX, mouseY);
+
+		// Ajustar coordenadas de cámara
+		int cameraX = Engine::GetInstance().render->camera.x;
+		int cameraY = Engine::GetInstance().render->camera.y;
+
+		int worldX = mouseX - cameraX;
+		int worldY = mouseY - cameraY;
+
+		// Convertir a Grid
+		Vector2D tileCoords = Engine::GetInstance().map->WorldToMap(worldX, worldY);
+
+		LOG("DEBUG CLICK - Pantalla: (%d, %d) | Mundo: (%d, %d) | Tile: (%.0f, %.0f)", mouseX, mouseY, worldX, worldY, tileCoords.getX(), tileCoords.getY());
+	}
+
 	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_H) == KEY_DOWN)
 	{
 		showDebugMenu = !showDebugMenu;
@@ -106,8 +124,7 @@ bool Scene::Update(float dt)
 			Engine::GetInstance().SetTargetFrameRate(30);
 			LOG("Límite de FPS: 30");
 		}
-	}	
-
+	}
 	return true;
 }
 

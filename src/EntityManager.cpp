@@ -7,6 +7,8 @@
 #include "Log.h"
 #include "Item.h"
 #include "Checkpoint.h"
+#include "Canon.h"
+#include "CanonBall.h"
 
 EntityManager::EntityManager() : Module()
 {
@@ -79,6 +81,12 @@ std::shared_ptr<Entity> EntityManager::CreateEntity(EntityType type)
 		break;
 	case EntityType::CHECKPOINT:
 		entity = std::make_shared<Checkpoint>();
+		break;
+	case EntityType::CANON:
+		entity = std::make_shared<Canon>();
+		break;
+	case EntityType::CANONBALL:
+		entity = std::make_shared<CanonBall>();
 		break;
 	default:
 		break;
