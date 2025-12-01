@@ -35,7 +35,7 @@ bool Canon::Start()
     int startX = (int)position.getX();
     int startY = (int)position.getY();
 
-    //LOG("DEBUG: Canon generado en la posición Map (Centro): X=%d, Y=%d", startX, startY);
+    //LOG("DEBUG: Canon generado en la posición del mapa: X=%d, Y=%d", startX, startY);
 
     pbody = Engine::GetInstance().physics->CreateRectangle(startX, startY, w, h, bodyType::STATIC);
 
@@ -59,7 +59,7 @@ bool Canon::Update(float dt)
             shotFired = false;
             timer = 0.0f;
             anims.SetCurrent("fire");     
-            LOG("Iniciando animacion de disparo");
+            //LOG("Iniciando animacion de disparo");
         }
     }
     else
@@ -71,21 +71,18 @@ bool Canon::Update(float dt)
                 int x, y;
                 pbody->GetPosition(x, y);
 
-                Vector2D spawnPos((float)x - 20, (float)y - 5);
+                Vector2D spawnPos((float)x - 25, (float)y + 7);
                 Vector2D bulletVelocity(-7.0f, 0.0f);
 
                 auto entity = Engine::GetInstance().entityManager->CreateEntity(EntityType::CANONBALL);
-                std::shared_ptr<CanonBall> ball = std::dynamic_pointer_cast<CanonBall>(entity);
+                std::shared_ptr<CanonBall> ball = std::dynamic_pointer_cast<CanonBall>(entity);                
 
                 if (ball != nullptr)
                 {
                     ball->Configure(spawnPos, bulletVelocity);
+                    ball->Start();
                     LOG("Bala disparada");
-                }
-                else
-                {
-                    LOG("ERROR: La entidad creada no es un CanonBall");
-                }
+                }                
 
                 //LOG("intento de disparo");
                 shotFired = true;
@@ -96,7 +93,7 @@ bool Canon::Update(float dt)
         {
             isShooting = false;
             anims.SetCurrent("idle");
-            LOG("DEBUG: Fin disparo, volviendo a Idle");
+            //LOG("DEBUG: Fin disparo, volviendo a Idle");
         }
     }
 

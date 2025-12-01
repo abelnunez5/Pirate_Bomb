@@ -381,7 +381,7 @@ void Player::OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB) {
 		// Solo reacciona si la colisión ha sido con los pies
 		if (playerTag == PLAYER_FEET_TAG)
 		{
-			LOG("Collision PLATFORM with FEET");
+			//LOG("Collision PLATFORM with FEET");
 			
 			groundContacts_++;
 			onGround = true;
@@ -389,19 +389,19 @@ void Player::OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB) {
 		}
 		else if (playerTag == PLAYER_BODY_TAG)
 		{
-			LOG("Collision PLATFORM with BODY (wall)");
+			//LOG("Collision PLATFORM with BODY (wall)");
 			// Si chocamos con el cuerpo, es una pared. No hacemos nada a 'onGround'.
 		}
 		break;
 	}
 	case ColliderType::ITEM:
-		LOG("Collision ITEM");
+		//LOG("Collision ITEM");
 		Engine::GetInstance().audio->PlayFx(pickCoinFxId);
 		physB->listener->Destroy();
 		break;
 
 	case ColliderType::UNKNOWN:
-		LOG("Collision UNKNOWN");
+		//LOG("Collision UNKNOWN");
 		break;
 
 	default:
@@ -433,10 +433,10 @@ void Player::OnCollisionEnd(PhysBody* physA, int tagA, PhysBody* physB, int tagB
 		}
 		break;
 	case ColliderType::ITEM:
-		LOG("End Collision ITEM");
+		//LOG("End Collision ITEM");
 		break;
 	case ColliderType::UNKNOWN:
-		LOG("End Collision UNKNOWN");
+		//LOG("End Collision UNKNOWN");
 		break;
 	default:
 		break;
@@ -446,6 +446,7 @@ void Player::OnCollisionEnd(PhysBody* physA, int tagA, PhysBody* physB, int tagB
 void Player::ToggleGodMode()
 {
 	isGodMode = !isGodMode;
+
 	if (isGodMode)
 	{
 		Engine::GetInstance().physics->SetBodyType(pbody, bodyType::KINEMATIC);

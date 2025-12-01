@@ -4,6 +4,7 @@
 #include "Render.h"
 #include "Physics.h"
 #include "Log.h"
+#include "EntityManager.h"
 
 CanonBall::CanonBall() : Entity(EntityType::CANONBALL)
 {
@@ -30,6 +31,8 @@ bool CanonBall::Start()
 
 	pbody->ctype = ColliderType::CANONBALL;
 	pbody->listener = this;
+
+	Engine::GetInstance().physics->SetGravityScale(pbody, 0.0f);
 
 	Engine::GetInstance().physics->SetLinearVelocity(pbody, initialVel.getX(), initialVel.getY());
 
@@ -62,7 +65,7 @@ bool CanonBall::Update(float dt)
 
 bool CanonBall::CleanUp()
 {
-	Engine::GetInstance().textures->UnLoad(texture);
+	//Engine::GetInstance().textures->UnLoad(texture);
 	Engine::GetInstance().physics->DeletePhysBody(pbody);
 	return true;
 }
@@ -79,7 +82,8 @@ void CanonBall::OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB
 
 	if (other->ctype == ColliderType::PLATFORM || other->ctype == ColliderType::PLAYER)
 	{
-		LOG("Bala ha impactado se destruira");
+		LOG("Bala ha impactado");
 		pendingToDelete = true;
+		
 	}
 }

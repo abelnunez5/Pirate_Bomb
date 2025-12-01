@@ -608,6 +608,14 @@ void Physics::DrawSolidCircleCb(b2Transform xf, float radius, b2HexColor color, 
     DrawCircleCb(xf.p, radius, color, ctx);
 }
 
+void Physics::SetGravityScale(PhysBody* p, float scale)
+{
+    if (p && !B2_IS_NULL(p->body))
+    {
+        b2Body_SetGravityScale(p->body, scale);
+    }
+}
+
 // ---- No-op stubs to avoid null calls -----------------------
 void Physics::DrawSolidCapsuleStub(b2Vec2, b2Vec2, float, b2HexColor, void*) {}
 void Physics::DrawPointStub(b2Vec2, float, b2HexColor, void*) {}
