@@ -71,9 +71,24 @@ bool Canon::Update(float dt)
                 int x, y;
                 pbody->GetPosition(x, y);
 
-                Vector2D spawnPos((float)x - 25, (float)y + 7);
-                Vector2D bulletVelocity(-7.0f, 0.0f);
+                Vector2D spawnPos;
+                Vector2D bulletVelocity;
 
+                if (this->name == "CanonR")
+                {
+                    spawnPos.setX((float)x + 25);
+                    spawnPos.setY((float)y + 7);
+
+                    bulletVelocity.setX(7.0f);
+                }
+                else
+                {
+                    spawnPos.setX((float)x - 25);
+                    spawnPos.setY((float)y + 7);
+
+                    bulletVelocity.setX(-7.0f);
+                }
+               
                 auto entity = Engine::GetInstance().entityManager->CreateEntity(EntityType::CANONBALL);
                 std::shared_ptr<CanonBall> ball = std::dynamic_pointer_cast<CanonBall>(entity);                
 
@@ -81,7 +96,7 @@ bool Canon::Update(float dt)
                 {
                     ball->Configure(spawnPos, bulletVelocity);
                     ball->Start();
-                    LOG("Bala disparada");
+                    //LOG("Bala disparada");
                 }                
 
                 //LOG("intento de disparo");
@@ -104,7 +119,16 @@ bool Canon::Update(float dt)
         int x, y;
         pbody->GetPosition(x, y);
 
-        Engine::GetInstance().render->DrawTexture(texture, x - (rect.w / 2), y - (rect.h / 2), &rect);
+        if (this->name == "CanonR")
+        {
+            isFacingRight = true;
+            Engine::GetInstance().render->DrawTexture(texture, x - (rect.w / 2), y - (rect.h / 2), &rect, 1.0f, 0.0, INT_MAX, INT_MAX, SDL_FLIP_HORIZONTAL);
+        }
+        else
+        {
+            isFacingRight = false;
+            Engine::GetInstance().render->DrawTexture(texture, x - (rect.w / 2), y - (rect.h / 2), &rect);
+        }        
     }
 
     return true;

@@ -14,6 +14,8 @@ public:
     bool Update(float dt) override;
     bool CleanUp() override;
 
+    bool Destroy() override;
+
     void Configure(Vector2D startPos, Vector2D velocity);
 
     void OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB) override;
@@ -25,6 +27,6 @@ private:
     Vector2D initialPos;
     Vector2D initialVel;
     int texW, texH;
-    bool pendingToDelete = false;
+    //bool pendingToDelete = false;
 };
 

@@ -10,7 +10,7 @@
   </wangsets>
  </tileset>
  <objectgroup id="6" name="Entities">
-  <object id="28" name="Player" type="Player" x="128.667" y="868">
+  <object id="28" name="Player" type="Player" x="1878.67" y="549">
    <point/>
   </object>
   <object id="30" name="Pickle1" type="Enemy" x="818.182" y="554.545">
@@ -31,10 +31,10 @@
   <object id="62" name="Check3" type="Checkpoint" x="2912" y="758.667">
    <point/>
   </object>
-  <object id="63" name="Canon1" type="CanonR" x="1504" y="482">
+  <object id="63" name="CanonR" type="Canon" x="1504" y="482">
    <point/>
   </object>
-  <object id="64" name="Canon2" type="CanonR" x="2001.33" y="425">
+  <object id="64" name="CanonL" type="Canon" x="2464" y="546">
    <point/>
   </object>
  </objectgroup>

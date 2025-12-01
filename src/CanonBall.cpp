@@ -41,12 +41,6 @@ bool CanonBall::Start()
 
 bool CanonBall::Update(float dt)
 {
-	if (pendingToDelete)
-	{
-		Destroy();
-		return true;
-	}
-
 	if (pbody != nullptr)
 	{
 		int x, y;
@@ -82,8 +76,15 @@ void CanonBall::OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB
 
 	if (other->ctype == ColliderType::PLATFORM || other->ctype == ColliderType::PLAYER)
 	{
-		LOG("Bala ha impactado");
-		pendingToDelete = true;
-		
+		//LOG("Bala ha impactado");
+		Destroy();
 	}
+}
+
+bool CanonBall::Destroy()
+{
+	//LOG("Destroying item");
+	active = false;
+	pendingToDelete = true;
+	return true;
 }

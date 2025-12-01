@@ -408,10 +408,17 @@ void Map::LoadEntities(std::shared_ptr<Player>& player) {
                     std::shared_ptr<Entity> checkpoint = Engine::GetInstance().entityManager->CreateEntity(EntityType::CHECKPOINT);
                     checkpoint->position = Vector2D(x, y);
                 }
-                else if (entityType == "CanonR")    
+                else if (entityType == "Canon")    
                 {
                     std::shared_ptr<Entity> canon = Engine::GetInstance().entityManager->CreateEntity(EntityType::CANON);
                     canon->position = Vector2D(x, y);
+
+                    std::string canonName = objectNode.attribute("name").as_string();
+
+                    if (!canonName.empty())
+                    {
+                        canon->name = canonName;
+                    }
                 }
             }
         }

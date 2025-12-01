@@ -27,6 +27,7 @@ private:
 	int w = 64;
 	int h = 64;
 	int texW, texH;
+	bool isFacingRight = false;
 
 	float cooldown = 2000.0f;	// 2 segundos
 	float timer = 0.0f;
