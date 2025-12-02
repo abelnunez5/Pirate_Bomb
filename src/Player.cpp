@@ -403,8 +403,7 @@ void Player::OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB) {
 		break;
 	case ColliderType::ENEMY:
 		//LOG("Collision ENEMY");
-		// 2. PROTECCIÓN: Si el enemigo ya está marcado para morir, no hacemos nada más.
-		// Esto evita que el contacto con el "cuerpo" del enemigo te mate justo después de haberle pisado la cabeza.
+		// Si el enemigo ya está muerto, no hacemos nada
 		if (enemyEntity != nullptr && enemyEntity->pendingToDelete)
 		{
 			return;

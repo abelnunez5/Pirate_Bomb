@@ -14,9 +14,9 @@
 #include <algorithm>
 #include <cmath>
 
+//PICKLE CODE
 
-
-Pickle::Pickle() : Entity(EntityType::ENEMY)
+Pickle::Pickle() : Entity(EntityType::PICKLE)
 {
 	name = "Pickle";
 }
@@ -123,7 +123,9 @@ void Pickle::Move() {
 
 	bool isGroundAhead = Engine::GetInstance().map->IsTileSolid(lookAheadX, lookDownY);
 
-	if (!isGroundAhead)
+	bool isWallAhead = Engine::GetInstance().map->IsTileSolid(lookAheadX, (int)position.getY());
+
+	if (!isGroundAhead || isWallAhead)
 	{
 		velocity.x = 0; // Opcional: frenar momentáneamente
 
@@ -252,3 +254,215 @@ void Pickle::OnCollisionEnd(PhysBody* physA, int tagA, PhysBody* physB, int tagB
 }
 
 
+
+
+//---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+//WHALE CODE
+
+
+Whale::Whale() : Entity(EntityType::WHALE)
+{
+	name = "Whale";
+}
+
+Whale::~Whale() {
+
+}
+
+bool Whale::Awake() {
+
+	return true;
+}
+
+bool Whale::Start() {
+
+	// load tsx with animations
+	std::unordered_map<int, std::string> aliases = { {0,"giro"},{13,"idle"},{31,"ataque?"},{44,"daño1"},{48,"daño2"},{51,"findaño?"} };
+
+	anims.LoadFromTSX("Assets/Textures/Pirate Bomb/Sprites/6-Enemy-Whale/EnemyWhale_SpriteSheet.tsx", aliases);
+	anims.SetCurrent("idle");
+
+	anims.SetAnimationLoop("giro", false);
+
+	anims.SetAnimationLoop("daño1", false);
+
+	anims.SetAnimationLoop("daño2", false);
+
+	anims.SetAnimationLoop("findaño?", false);
+
+	currentState = WhaleStates::IDLE;
+
+	texture = Engine::GetInstance().textures->Load("Assets/Textures/Pirate Bomb/Sprites/6-Enemy-Whale/EnemyWhale_SpriteSheet.png");
+	
+
+	texW = 64;
+	texH = 40;
+	pbody = Engine::GetInstance().physics->CreateRectangle((int)position.getX(), (int)position.getY(), 50, 25, bodyType::KINEMATIC, 1, 0.0f);
+	pbody->SetFixedRotation(true);
+	pbody->listener = this;
+	pbody->ctype = ColliderType::ENEMY;
+
+	int headSensorW = 45;
+	int headSensorH = 7; // Altura de la hitbox de la cabeza
+
+	int headOffsetY = -10 - (headSensorH / 2);
+
+	Engine::GetInstance().physics->AddSensorFixture(
+		pbody,
+		headSensorW,
+		headSensorH,
+		0,
+		headOffsetY,
+		ENEMY_HEAD_TAG
+	);
+
+	return true;
+}
+
+bool Whale::Update(float dt) {
+	int x, y;
+	pbody->GetPosition(x, y);
+	position.setX((float)x);
+	position.setY((float)y);
+
+	GetPhysicsValues();
+	updateState(dt);
+	ApplyPhysics();
+	Draw(dt);
+
+	return true;
+}
+
+void Whale::GetPhysicsValues() {
+	velocity = Engine::GetInstance().physics->GetLinearVelocity(pbody);
+
+	// Forzamos Y a 0 para que siempre se mantenga a la misma altura (vuelo horizontal)
+	velocity = { 0, 0 };
+}
+
+void Whale::Move() {
+
+	int lookAheadX;
+
+	if (facingRight)
+	{
+		// Miramos a la derecha del centro + un margen extra para anticipar la caída
+		lookAheadX = (int)position.getX() + 18 + 5;
+	}
+	else
+	{
+		// Miramos a la izquierda
+		lookAheadX = (int)position.getX() - 18 - 5;
+	}
+
+	bool isWallAhead = Engine::GetInstance().map->IsTileSolid(lookAheadX, (int)position.getY());
+
+	if (isWallAhead)
+	{
+		velocity.x = 0; // Opcional: frenar momentáneamente
+
+		currentState = WhaleStates::GIRO;
+	}
+
+	if (currentState == WhaleStates::IDLE && facingRight)
+	{
+		anims.SetCurrent("idle");
+		velocity.x = speed;
+	}
+	else if (currentState == WhaleStates::IDLE && !facingRight)
+	{
+		anims.SetCurrent("idle");
+		velocity.x = -speed;
+	}
+}
+
+void Whale::ApplyPhysics() {
+	Engine::GetInstance().physics->SetLinearVelocity(pbody, velocity);
+}
+
+void Whale::updateState(float dt)
+{
+	switch (currentState)
+	{
+	case Whale::WhaleStates::IDLE:
+		Move();
+		break;
+	case Whale::WhaleStates::GIRO:
+		anims.SetCurrent("giro");
+		if (anims.HasCurrentAnimationFinished())
+		{
+			facingRight = !facingRight; // Cambiamos dirección
+			currentState = WhaleStates::IDLE; // Volvemos a estado IDLE después de girar
+		}
+		break;
+	case Whale::WhaleStates::DAÑO1:
+		anims.SetCurrent("daño1");
+		break;
+	case Whale::WhaleStates::DAÑO2:
+		anims.SetCurrent("daño2");
+		break;
+	case Whale::WhaleStates::FINDAÑO:
+		anims.SetCurrent("findaño?");
+		break;
+	default:
+		break;
+	}
+}
+
+void Whale::Draw(float dt) {
+	anims.Update(dt);
+	const SDL_Rect& animFrame = anims.GetCurrentFrame();
+	// Update render position using your PhysBody helper
+	int x, y;
+	pbody->GetPosition(x, y);
+	position.setX((float)x);
+	position.setY((float)y);
+
+	if (!facingRight)
+	{
+		Engine::GetInstance().render->DrawTexture(texture, x - texW / 2, y - texH / 2, &animFrame);
+	}
+	else
+	{
+		Engine::GetInstance().render->DrawTexture(texture, x - texW / 2, y - texH / 2, &animFrame, 1.0f, 0.0, INT_MAX, INT_MAX, SDL_FLIP_HORIZONTAL);
+	}
+
+}
+
+bool Whale::CleanUp() {
+	LOG("Cleanup Whale");
+	Engine::GetInstance().textures->UnLoad(texture);
+	Engine::GetInstance().physics->DeletePhysBody(pbody);
+	return true;
+}
+
+void Whale::OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB) {
+	PhysBody* other = (physA == pbody) ? physB : physA;
+	switch (other->ctype)
+	{
+	case ColliderType::PLATFORM:
+	{
+
+	}
+	break;
+	default:
+		break;
+	}
+}
+
+void Whale::OnCollisionEnd(PhysBody* physA, int tagA, PhysBody* physB, int tagB) {
+	PhysBody* other = (physA == pbody) ? physB : physA;
+	switch (other->ctype)
+	{
+	case ColliderType::PLATFORM:
+	{
+	}
+	break;
+	default:
+		break;
+	}
+}

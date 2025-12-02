@@ -7,7 +7,8 @@ enum class EntityType
 {
 	PLAYER,
 	ITEM,
-	ENEMY,
+	PICKLE,
+	WHALE,
 	CANON,
 	CANONBALL,
 	CHECKPOINT,

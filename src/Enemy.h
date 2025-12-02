@@ -47,9 +47,7 @@ public:
 
 	//Audio fx
 
-	// 
 	PhysBody* pbody;
-	PhysBody* pbody_head;
 	float jumpForce = 4.5f; // The force to apply when jumping
 
 	bool onGround = true;
@@ -77,4 +75,63 @@ private:
 	};
 
 	PickleState currentState = PickleState::IDLE;
+};
+
+class Whale : public Entity
+{
+public:
+
+	Whale();
+
+	virtual ~Whale();
+
+	bool Awake();
+
+	bool Start();
+
+	bool Update(float dt);
+
+	bool CleanUp();
+
+	void Move();
+
+	void GetPhysicsValues();
+
+	void ApplyPhysics();
+
+	void updateState(float dt);
+
+	void Draw(float dt);
+
+	void OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB);
+	void OnCollisionEnd(PhysBody* physA, int tagA, PhysBody* physB, int tagB);
+
+public:
+	//Declare Pickle parameters
+	float speed = 2.0f;
+	SDL_Texture* texture = NULL;
+
+	int texW, texH;
+
+	//Audio fx
+
+	PhysBody* pbody;
+
+	bool facingRight = false;
+
+private:
+
+	b2Vec2 velocity;
+
+	AnimationSet anims;
+
+	enum class WhaleStates {
+		IDLE,
+		GIRO,
+		DAÑO1,
+		DAÑO2,
+		FINDAÑO,
+	};
+
+	WhaleStates currentState = WhaleStates::IDLE;
 };

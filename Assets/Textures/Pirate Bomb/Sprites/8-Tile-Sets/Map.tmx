@@ -13,13 +13,13 @@
   <object id="28" name="Player" type="Player" x="99" y="843">
    <point/>
   </object>
-  <object id="30" name="Pickle1" type="Enemy" x="821.182" y="555.545">
+  <object id="30" name="Pickle1" type="Pickle" x="855.182" y="558.545">
    <point/>
   </object>
-  <object id="47" name="Whale1" type="Enemy" x="1795.91" y="747.364">
+  <object id="47" name="Whale1" type="Whale" x="1792.88" y="714.031">
    <point/>
   </object>
-  <object id="58" name="Whale2" type="Enemy" x="2590.91" y="212.121">
+  <object id="58" name="Whale2" type="Whale" x="2590.91" y="154.545">
    <point/>
   </object>
   <object id="60" name="Check1" type="Checkpoint" x="1313.33" y="244">

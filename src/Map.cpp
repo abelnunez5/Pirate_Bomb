@@ -419,9 +419,9 @@ void Map::LoadEntities(std::shared_ptr<Player>& player) {
                         player->SetPosition(Vector2D(x, y));
                     }
                 }
-                else if (entityType == "Enemy")
+                else if (entityType == "Pickle")
                 {
-                    std::shared_ptr<Entity> pickle = Engine::GetInstance().entityManager->CreateEntity(EntityType::ENEMY);
+                    std::shared_ptr<Entity> pickle = Engine::GetInstance().entityManager->CreateEntity(EntityType::PICKLE);
                     pickle->position = Vector2D(x, y);
 
                     std::string pickleName = objectNode.attribute("name").as_string();
@@ -429,6 +429,19 @@ void Map::LoadEntities(std::shared_ptr<Player>& player) {
                     if (!pickleName.empty())
                     {
                         pickle->name = pickleName;
+                    }
+                    // Para cargar a los enemigos cuando estén creo
+                }
+                else if (entityType == "Whale")
+                {
+                    std::shared_ptr<Entity> whale = Engine::GetInstance().entityManager->CreateEntity(EntityType::WHALE);
+                    whale->position = Vector2D(x, y);
+
+                    std::string whaleName = objectNode.attribute("name").as_string();
+
+                    if (!whaleName.empty())
+                    {
+                        whale->name = whaleName;
                     }
                     // Para cargar a los enemigos cuando estén creo
                 }
