@@ -315,6 +315,23 @@ bool Map::Load(std::string path, std::string fileName)
 
         ret = true;
 
+        // Creación de la zona de muerte
+        if (ret == true)
+        {
+            int mapPixelWidth = mapData.width * mapData.tileWidth;
+            int mapPixelHeight = mapData.height * mapData.tileHeight;
+
+            int sensorHeight = 50;
+            int startOffset = 64;
+
+            int centerX = mapPixelWidth / 2;
+            int centerY = mapPixelHeight + startOffset + (sensorHeight / 2);
+
+            PhysBody* deathSensor = Engine::GetInstance().physics->CreateRectangle(centerX, centerY, mapPixelWidth, sensorHeight,bodyType::STATIC);
+
+            deathSensor->ctype = ColliderType::DEATH_ZONE;
+        }
+
         // L06: TODO 5: LOG all the data loaded iterate all tilesetsand LOG everything
         if (ret == true)
         {

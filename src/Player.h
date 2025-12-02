@@ -33,6 +33,8 @@ public:
 
 	void Teleport();
 
+	void Death();
+
 	void UpdateState(float dt);
 
 	void ApplyPhysics();

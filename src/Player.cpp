@@ -268,20 +268,20 @@ void Player::UpdateState(float dt) {
 	}
 
 	//Muerte por caida
-	if (position.getY() > 2000)
-	{
-		Engine::GetInstance().audio->PlayFx(dieFxId);
+	//if (position.getY() > 2000)
+	//{
+	//	Engine::GetInstance().audio->PlayFx(dieFxId);
 
-		//pbody->SetPosition(96, 96);
-		pbody->SetPosition((int)respawnPosition.getX(), (int)respawnPosition.getY());
+	//	//pbody->SetPosition(96, 96);
+	//	pbody->SetPosition((int)respawnPosition.getX(), (int)respawnPosition.getY());
 
-		Engine::GetInstance().physics->SetLinearVelocity(pbody, { 0.0f, 0.0f });
+	//	Engine::GetInstance().physics->SetLinearVelocity(pbody, { 0.0f, 0.0f });
 
-		currentState = PlayerState::IDLE;
-		anims.SetCurrent("idle");
-		onGround = true;
-		canDoubleJump = false;
-	}
+	//	currentState = PlayerState::IDLE;
+	//	anims.SetCurrent("idle");
+	//	onGround = true;
+	//	canDoubleJump = false;
+	//}
 }
 
 void Player::ApplyPhysics() {
@@ -400,6 +400,11 @@ void Player::OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB) {
 		physB->listener->Destroy();
 		break;
 
+	case ColliderType::DEATH_ZONE:
+		//LOG("Collision DEATH_ZONE");
+		Death();
+		break;
+
 	case ColliderType::UNKNOWN:
 		//LOG("Collision UNKNOWN");
 		break;
@@ -482,6 +487,20 @@ void Player::SetRespawnPosition(Vector2D pos)
 	respawnPosition = pos;
 	LOG("Checkpoint reached! New respawn: %f, %f", pos.getX(), pos.getY());
 }
+
+void Player::Death()
+{
+	Engine::GetInstance().audio->PlayFx(dieFxId);
+
+	pbody->SetPosition((int)respawnPosition.getX(), (int)respawnPosition.getY());
+	Engine::GetInstance().physics->SetLinearVelocity(pbody, { 0.0f, 0.0f });
+
+	currentState = PlayerState::IDLE;
+	anims.SetCurrent("idle");
+	onGround = true;
+	canDoubleJump = false;
+}
+
 
 
 

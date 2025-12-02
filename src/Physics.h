@@ -32,6 +32,7 @@ enum class ColliderType {
     CANON,
     CANONBALL,
     CHECKPOINT,
+    DEATH_ZONE,
     UNKNOWN
     // ..
 };
