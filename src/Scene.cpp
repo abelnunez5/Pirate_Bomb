@@ -163,6 +163,13 @@ bool Scene::PostUpdate()
 	return ret;
 }
 
+Vector2D Scene::GetPlayerPosition() {
+	if (player != nullptr) {
+		return player->GetPosition();
+	}
+	return Vector2D(0, 0);
+}
+
 // Called before quitting
 bool Scene::CleanUp()
 {

@@ -4,6 +4,7 @@
 #include <list>
 #include <vector>
 #include "Player.h"
+#include "Pathfinding.h"
 
 // L09: TODO 5: Add attributes to the property structure
 struct Properties
@@ -141,7 +142,13 @@ public:
 
     bool IsTileSolid(int x, int y);
 
+    MapLayer* GetNavigationLayer();
+    Vector2D GetMapSizeInTiles() const;
+    int GetTileWidth() const;
+    int GetTileHeight() const;
+
 public: 
+    Pathfinding* pathfinding;
     std::string mapFileName;
     std::string mapPath;
 

@@ -30,7 +30,6 @@ bool Map::Awake()
 }
 
 bool Map::Start() {
-
     return true;
 }
 
@@ -97,7 +96,11 @@ TileSet* Map::GetTilesetFromTileId(int gid) const
 bool Map::CleanUp()
 {
     LOG("Unloading map");
-
+   
+    if (pathfinding != nullptr) {
+        delete pathfinding;
+        pathfinding = nullptr;
+    }
     // L06: TODO 2: Make sure you clean up any memory allocated from tilesets/map
     for (const auto& tileset : mapData.tilesets) {
         delete tileset;
@@ -354,6 +357,7 @@ bool Map::Load(std::string path, std::string fileName)
                 LOG("id : %d name : %s", layer->id, layer->name.c_str());
 				LOG("Layer width : %d Layer height : %d", layer->width, layer->height);
             }   
+            pathfinding = new Pathfinding();
         }
         else {
             LOG("Error while parsing map file: %s", mapPathName.c_str());
@@ -586,4 +590,28 @@ bool Map::IsTileSolid(int x, int y)
 
     // Si ninguna capa tenía un tile en esa posición, es aire
     return false;
+}
+
+
+Vector2D Map::GetMapSizeInTiles() const {
+    return Vector2D((float)mapData.width, (float)mapData.height);
+}
+
+int Map::GetTileWidth() const {
+    return mapData.tileWidth;
+}
+
+int Map::GetTileHeight() const {
+    return mapData.tileHeight;
+}
+
+MapLayer* Map::GetNavigationLayer() {
+    for (const auto& layer : mapData.layers) {
+        // Asegúrate de tener una capa llamada "Navigation" en Tiled, 
+        // o cambia este nombre por la capa donde pintes las paredes (ej: "BaseMap" o "Colisiones")
+        if (layer->name == "Navigation" || layer->name == "BaseMap") {
+            return layer;
+        }
+    }
+    return mapData.layers.front(); // Fallback por si acaso
 }
