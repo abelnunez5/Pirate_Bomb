@@ -25,7 +25,7 @@ Pickle::~Pickle() {
 }
 
 bool Pickle::Awake() {
-	position = Vector2D(96, 96);
+	
 	return true;
 }
 
@@ -54,16 +54,17 @@ bool Pickle::Start() {
 
 	currentState = PickleState::IDLE;
 	
+	texture = Engine::GetInstance().textures->Load("Assets/Textures/Pirate Bomb/Sprites/3-Enemy-Cucumber/EnemyCucumber_SpriteSheet.png");
+
 	texW = 64;
 	texH = 68;
-	pbody = Engine::GetInstance().physics->CreateRectangle((int)position.getX(), (int)position.getY(), 36, 48, bodyType::DYNAMIC, 1, 0.0f); // Pasas el tag
+	pbody = Engine::GetInstance().physics->CreateRectangle((int)position.getX(), (int)position.getY(), 36, 48, bodyType::DYNAMIC, 1, 0.0f);
 	pbody->SetFixedRotation(true);
 	pbody->listener = this;
 	pbody->ctype = ColliderType::ENEMY;
 
-
 	onGround = true;
-	
+
 	return true;
 }
 

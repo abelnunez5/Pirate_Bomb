@@ -88,6 +88,9 @@ std::shared_ptr<Entity> EntityManager::CreateEntity(EntityType type)
 	case EntityType::CANONBALL:
 		entity = std::make_shared<CanonBall>();
 		break;
+	case EntityType::ENEMY:
+		entity = std::make_shared<Pickle>();
+		break;
 	default:
 		break;
 	}

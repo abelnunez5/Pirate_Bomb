@@ -364,7 +364,8 @@ bool Map::Load(std::string path, std::string fileName)
     return ret;
 }
 
-// L09: TODO 6: Load a group of properties from a node and fill a list with it
+// L09: TODO 6: Load a group of properties from a
+// node and fill a list with it
 bool Map::LoadProperties(pugi::xml_node& node, Properties& properties)
 {
     bool ret = false;
@@ -420,6 +421,15 @@ void Map::LoadEntities(std::shared_ptr<Player>& player) {
                 }
                 else if (entityType == "Enemy")
                 {
+                    std::shared_ptr<Entity> pickle = Engine::GetInstance().entityManager->CreateEntity(EntityType::ENEMY);
+                    pickle->position = Vector2D(x, y);
+
+                    std::string pickleName = objectNode.attribute("name").as_string();
+
+                    if (!pickleName.empty())
+                    {
+                        pickle->name = pickleName;
+                    }
                     // Para cargar a los enemigos cuando estén creo
                 }
                 else if (entityType == "Checkpoint")

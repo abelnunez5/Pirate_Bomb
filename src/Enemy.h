@@ -38,7 +38,7 @@ public:
 
 public:
 	//Declare Pickle parameters
-	float speed = 5.0f;
+	float speed = 3.0f;
 	SDL_Texture* texture = NULL;
 
 	int texW, texH;
@@ -50,7 +50,7 @@ public:
 	float jumpForce = 4.5f; // The force to apply when jumping
 
 	bool onGround = true;
-	bool facingRight = true;
+	bool facingRight = false;
 
 private:
 
