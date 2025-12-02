@@ -405,6 +405,14 @@ void Player::OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB) {
 		Death();
 		break;
 
+	case ColliderType::CANONBALL:
+		//LOG("Collision CANONBALL");
+		if (!isGodMode)
+		{
+			Death();
+		}
+		break;
+
 	case ColliderType::UNKNOWN:
 		//LOG("Collision UNKNOWN");
 		break;
@@ -489,7 +497,7 @@ void Player::SetRespawnPosition(Vector2D pos)
 }
 
 void Player::Death()
-{
+{	
 	Engine::GetInstance().audio->PlayFx(dieFxId);
 
 	pbody->SetPosition((int)respawnPosition.getX(), (int)respawnPosition.getY());
