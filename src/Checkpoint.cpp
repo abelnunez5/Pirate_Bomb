@@ -30,8 +30,14 @@ bool Checkpoint::Start()
 
     anims.LoadFromTSX("Assets/Textures/Pirate Bomb/Sprites/7-Objects/6-Candle/Candle_Checkpoint.tsx", aliases); 
 
-    anims.SetCurrent("inactive");
-    isActive = false;
+    if (isActive)
+    {
+        anims.SetCurrent("active");
+    }
+    else
+    {
+        anims.SetCurrent("inactive");
+    }
 
     w = 40;
     h = 64;

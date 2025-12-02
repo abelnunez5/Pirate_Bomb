@@ -10,7 +10,7 @@
   </wangsets>
  </tileset>
  <objectgroup id="6" name="Entities">
-  <object id="28" name="Player" type="Player" x="128.667" y="833.667">
+  <object id="28" name="Player" type="Player" x="128.667" y="826.333">
    <point/>
   </object>
   <object id="30" name="Pickle1" type="Enemy" x="818.182" y="554.545">
@@ -23,12 +23,21 @@
    <point/>
   </object>
   <object id="60" name="Check1" type="Checkpoint" x="1313.33" y="244">
+   <properties>
+    <property name="isActive" type="bool" value="false"/>
+   </properties>
    <point/>
   </object>
   <object id="61" name="Check2" type="Checkpoint" x="1440" y="814.667">
+   <properties>
+    <property name="isActive" type="bool" value="false"/>
+   </properties>
    <point/>
   </object>
-  <object id="62" name="Check3" type="Checkpoint" x="3103.33" y="694.667">
+  <object id="62" name="Check3" type="Checkpoint" x="3072.33" y="711.667">
+   <properties>
+    <property name="isActive" type="bool" value="false"/>
+   </properties>
    <point/>
   </object>
   <object id="63" name="CanonR" type="Canon" x="1504" y="482">

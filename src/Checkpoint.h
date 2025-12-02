@@ -21,7 +21,8 @@ public:
 
 public:
     static std::vector<Checkpoint*> allCheckpoints;
-    //bool isActivated = false; // Para cambiar la textura
+
+    bool IsActive() const { return isActive; }
 
 private:
     PhysBody* pbody;

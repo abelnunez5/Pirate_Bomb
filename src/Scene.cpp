@@ -152,6 +152,14 @@ bool Scene::PostUpdate()
 		Engine::GetInstance().render->DrawTexture(debugMenuTexture, x, y, NULL, 0.0f);
 	}
 
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_F5) == KEY_DOWN) {
+		Engine::GetInstance().map->LoadEntities(player);
+	}
+
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_F6) == KEY_DOWN) {
+		Engine::GetInstance().map->SaveEntities(player);
+	}
+
 	return ret;
 }
 

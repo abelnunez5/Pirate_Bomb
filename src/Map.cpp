@@ -6,6 +6,7 @@
 #include "Log.h"
 #include "Physics.h"
 #include "EntityManager.h"
+#include "Checkpoint.h"
 
 #include <math.h>
 #include <vector>
@@ -403,6 +404,7 @@ void Map::LoadEntities(std::shared_ptr<Player>& player) {
                 std::string entityType = objectNode.attribute("type").as_string();
                 float x = objectNode.attribute("x").as_float();
                 float y = objectNode.attribute("y").as_float();
+                std::string name = objectNode.attribute("name").as_string(); // Para leer el nombre
 
                 // Create entity based on type
                 if (entityType == "Player") {
@@ -422,8 +424,25 @@ void Map::LoadEntities(std::shared_ptr<Player>& player) {
                 }
                 else if (entityType == "Checkpoint")
                 {
-                    std::shared_ptr<Entity> checkpoint = Engine::GetInstance().entityManager->CreateEntity(EntityType::CHECKPOINT);
+                    std::shared_ptr<Entity> e = Engine::GetInstance().entityManager->CreateEntity(EntityType::CHECKPOINT);
+                    std::shared_ptr<Checkpoint> checkpoint = std::dynamic_pointer_cast<Checkpoint>(e);
+
                     checkpoint->position = Vector2D(x, y);
+                    checkpoint->name = name;
+
+                    pugi::xml_node properties = objectNode.child("properties");
+                    if (properties)
+                    {
+                        for (pugi::xml_node prop : properties.children("property"))
+                        {
+                            std::string propName = prop.attribute("name").as_string();
+                            if (propName == "isActive")
+                            {
+                                bool active = prop.attribute("value").as_bool();
+                                checkpoint->SetActive(active);
+                            }
+                        }
+                    }
                 }
                 else if (entityType == "Canon")    
                 {
@@ -453,12 +472,38 @@ void Map::SaveEntities(std::shared_ptr<Player> player) {
             //Iterate the objects
             for (pugi::xml_node objectNode = objectGroupNode.child("object"); objectNode != NULL; objectNode = objectNode.next_sibling("object")) {
                 std::string entityType = objectNode.attribute("type").as_string();
+                std::string objectName = objectNode.attribute("name").as_string();
+
                 // Modify entity based on type
                 if (entityType == "Player") {
                     // Modify the Player entity values
                     Vector2D playerPos = player->GetPosition();
                     objectNode.attribute("x").set_value(playerPos.getX());
                     objectNode.attribute("y").set_value(playerPos.getY());
+                }
+                else if (entityType == "Checkpoint")
+                {                   
+                    for (const auto& entity : Engine::GetInstance().entityManager->entities) // Buscamos la entidad en el EntityManager que tenga este mismo nombre
+                    {
+                        if (entity->type == EntityType::CHECKPOINT && entity->name == objectName)   // Si lo encontramos
+                        {                            
+                            std::shared_ptr<Checkpoint> cp = std::dynamic_pointer_cast<Checkpoint>(entity);
+                            
+                            pugi::xml_node properties = objectNode.child("properties"); // Buscamos la propiedad 'isActive' en el XML y la actualizamos
+                            if (properties)
+                            {
+                                for (pugi::xml_node prop : properties.children("property"))
+                                {
+                                    if (std::string(prop.attribute("name").as_string()) == "isActive")
+                                    {                                        
+                                        prop.attribute("value").set_value(cp->IsActive());
+                                        break;
+                                    }
+                                }
+                            }
+                            break;
+                        }
+                    }
                 }
             }
         }
