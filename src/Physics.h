@@ -29,6 +29,7 @@ enum class ColliderType {
     ITEM,
     PLATFORM,
     ENEMY,
+    ENEMY_TOP,
     CANON,
     CANONBALL,
     CHECKPOINT,

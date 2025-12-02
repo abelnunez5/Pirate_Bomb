@@ -15,6 +15,7 @@
 #include <cmath>
 
 
+
 Pickle::Pickle() : Entity(EntityType::ENEMY)
 {
 	name = "Pickle";
@@ -60,10 +61,24 @@ bool Pickle::Start() {
 
 	texW = 64;
 	texH = 68;
-	pbody = Engine::GetInstance().physics->CreateRectangle((int)position.getX(), (int)position.getY(), 36, 54, bodyType::DYNAMIC, 1, 0.0f);
+	pbody = Engine::GetInstance().physics->CreateRectangle((int)position.getX(), (int)position.getY()+2, 36, 54, bodyType::DYNAMIC, 1, 0.0f);
 	pbody->SetFixedRotation(true);
 	pbody->listener = this;
 	pbody->ctype = ColliderType::ENEMY;
+
+	int headSensorW = 36;
+	int headSensorH = 15; // Altura de la hitbox de la cabeza
+
+	int headOffsetY = -20 - (headSensorH / 2);
+
+	Engine::GetInstance().physics->AddSensorFixture(
+		pbody,
+		headSensorW,
+		headSensorH,
+		0,              
+		headOffsetY,         
+		ENEMY_HEAD_TAG
+	);
 
 	onGround = true;
 

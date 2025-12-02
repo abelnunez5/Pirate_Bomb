@@ -5,6 +5,8 @@
 #include <box2d/box2d.h>
 #include <SDL3/SDL.h>
 
+#define ENEMY_HEAD_TAG 99
+
 struct SDL_Texture;
 
 class Pickle : public Entity
@@ -47,6 +49,7 @@ public:
 
 	// 
 	PhysBody* pbody;
+	PhysBody* pbody_head;
 	float jumpForce = 4.5f; // The force to apply when jumping
 
 	bool onGround = true;

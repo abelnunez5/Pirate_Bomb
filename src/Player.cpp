@@ -16,6 +16,8 @@
 #include <algorithm>
 #include <cmath>
 
+
+
 Player::Player() : Entity(EntityType::PLAYER)
 {
 	name = "Player";
@@ -356,6 +358,9 @@ void Player::OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB) {
 
 	int playerTag = (physA->ctype == ColliderType::PLAYER) ? tagA : tagB;
 	PhysBody* other = (physA->ctype == ColliderType::PLAYER) ? physB : physA;
+	int otherTag = (physA->ctype == ColliderType::PLAYER) ? tagB : tagA;
+
+	Entity* enemyEntity = (Entity*)other->listener;
 
 	// Usamos el 'other' en el switch, como antes
 	switch (other->ctype)
@@ -396,7 +401,33 @@ void Player::OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB) {
 			Death();
 		}
 		break;
+	case ColliderType::ENEMY:
+		//LOG("Collision ENEMY");
+		// 2. PROTECCIÓN: Si el enemigo ya está marcado para morir, no hacemos nada más.
+		// Esto evita que el contacto con el "cuerpo" del enemigo te mate justo después de haberle pisado la cabeza.
+		if (enemyEntity != nullptr && enemyEntity->pendingToDelete)
+		{
+			return;
+		}
 
+		if (playerTag == PLAYER_FEET_TAG && otherTag == ENEMY_HEAD_TAG)
+		{
+			// Has pisado la cabeza
+			if (enemyEntity != nullptr) {
+				enemyEntity->pendingToDelete = true; // Marcas al enemigo para morir
+			}
+
+			// Rebote del jugador (Salto)
+			// Reiniciamos velocidad Y para que el rebote sea consistente (estilo Mario)
+			Engine::GetInstance().physics->SetLinearVelocity(pbody, { velocity.x, 0 });
+			Engine::GetInstance().physics->ApplyLinearImpulseToCenter(pbody, 0.0f, -jumpForce * 0.8f, true);
+		}
+		else
+		{
+			// Si tocamos al enemigo con cualquier otra parte Y el enemigo sigue vivo
+			Death();
+		}
+		break;
 	case ColliderType::UNKNOWN:
 		//LOG("Collision UNKNOWN");
 		break;
