@@ -36,6 +36,8 @@ bool Pickle::Start() {
 	anims.LoadFromTSX("Assets/Textures/Pirate Bomb/Sprites/3-Enemy-Cucumber/EnemyCucumber_SpriteSheet.tsx", aliases);
 	anims.SetCurrent("idle");
 
+	anims.SetAnimationLoop("giro", false);
+
 	anims.SetAnimationLoop("preparaSalto?", false);
 
 	anims.SetAnimationLoop("saltoPaArriba", false);
@@ -58,7 +60,7 @@ bool Pickle::Start() {
 
 	texW = 64;
 	texH = 68;
-	pbody = Engine::GetInstance().physics->CreateRectangle((int)position.getX(), (int)position.getY(), 36, 48, bodyType::DYNAMIC, 1, 0.0f);
+	pbody = Engine::GetInstance().physics->CreateRectangle((int)position.getX(), (int)position.getY(), 36, 54, bodyType::DYNAMIC, 1, 0.0f);
 	pbody->SetFixedRotation(true);
 	pbody->listener = this;
 	pbody->ctype = ColliderType::ENEMY;
@@ -69,6 +71,11 @@ bool Pickle::Start() {
 }
 
 bool Pickle::Update(float dt) {
+	int x, y;
+	pbody->GetPosition(x, y);
+	position.setX((float)x);
+	position.setY((float)y);
+
 	GetPhysicsValues();
 	updateState(dt);
 	ApplyPhysics();
@@ -84,6 +91,30 @@ void Pickle::GetPhysicsValues() {
 }
 
 void Pickle::Move() {
+	// Para detectar el suelo delante del Pickle
+	int lookDownY = (int)position.getY() + 24 + 10;
+	int lookAheadX;
+
+	if (facingRight)
+	{
+		// Miramos a la derecha del centro + un margen extra para anticipar la caída
+		lookAheadX = (int)position.getX() + 18 + 5;
+	}
+	else
+	{
+		// Miramos a la izquierda
+		lookAheadX = (int)position.getX() - 18 - 5;
+	}
+
+	bool isGroundAhead = Engine::GetInstance().map->IsTileSolid(lookAheadX, lookDownY);
+
+	if (!isGroundAhead)
+	{
+		velocity.x = 0; // Opcional: frenar momentáneamente
+
+		currentState = PickleState::GIRO;
+	}
+
 	if (currentState == PickleState::IDLE && facingRight )
 	{
 		anims.SetCurrent("idle");
@@ -122,17 +153,12 @@ void Pickle::updateState(float dt)
 		break;
 	case Pickle::PickleState::GIRO:
 		anims.SetCurrent("giro");
-
-		if (facingRight)
+		if (anims.HasCurrentAnimationFinished())
 		{
-			facingRight = false;
+			facingRight = !facingRight; // Cambiamos dirección
+			currentState = PickleState::IDLE; // Volvemos a estado IDLE después de girar
 		}
-		else
-		{
-			facingRight = true;
-		}
-
-
+		
 		break;
 	case Pickle::PickleState::ATAQUE:
 		anims.SetCurrent("ataque");
@@ -163,7 +189,16 @@ void Pickle::Draw(float dt) {
 	pbody->GetPosition(x, y);
 	position.setX((float)x);
 	position.setY((float)y);
-	Engine::GetInstance().render->DrawTexture(texture, (int)position.getX() - animFrame.w / 2, (int)position.getY() - animFrame.h / 2, &animFrame, 1.0f, facingRight ? SDL_FLIP_NONE : SDL_FLIP_HORIZONTAL);
+
+	if (!facingRight)
+	{
+		Engine::GetInstance().render->DrawTexture(texture, x - texW / 2, y - texH / 2, &animFrame);
+	}
+	else
+	{
+		Engine::GetInstance().render->DrawTexture(texture, x - texW / 2, y - texH / 2, &animFrame, 1.0f, 0.0, INT_MAX, INT_MAX, SDL_FLIP_HORIZONTAL);
+	}
+	
 }
 
 bool Pickle::CleanUp() {

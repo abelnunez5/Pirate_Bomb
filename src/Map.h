@@ -139,7 +139,7 @@ public:
     Vector2D MapToWorld(int x, int y) const;
     Vector2D WorldToMap(int x, int y);
 
-
+    bool IsTileSolid(int x, int y);
 
 public: 
     std::string mapFileName;

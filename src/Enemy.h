@@ -38,7 +38,7 @@ public:
 
 public:
 	//Declare Pickle parameters
-	float speed = 3.0f;
+	float speed = 2.0f;
 	SDL_Texture* texture = NULL;
 
 	int texW, texH;

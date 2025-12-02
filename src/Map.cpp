@@ -542,3 +542,35 @@ Vector2D Map::WorldToMap(int x, int y) {
 
     return ret;
 }
+
+bool Map::IsTileSolid(int x, int y)
+{
+    // 1. Convertimos coordenadas de mundo (píxeles) a coordenadas de mapa (tiles)
+    Vector2D tileCoords = WorldToMap(x, y);
+    int mapX = (int)tileCoords.getX();
+    int mapY = (int)tileCoords.getY();
+
+    // 2. Comprobamos que no nos salimos de los límites del mapa
+    if (mapX < 0 || mapX >= mapData.width || mapY < 0 || mapY >= mapData.height) {
+        return false; // Si está fuera del mapa, consideramos que no es sólido (o sí, según prefieras)
+    }
+
+    // 3. Iteramos sobre las capas para buscar "Platforms" o "BaseMap"
+    for (const auto& layer : mapData.layers)
+    {
+        // Solo nos interesan las capas que tienen colisiones
+        if (layer->name == "Platforms" || layer->name == "BaseMap")
+        {
+            // Obtenemos el GID de ese tile
+            int gid = layer->Get(mapX, mapY);
+
+            // Si es diferente de 0, significa que hay un tile ahí -> Es sólido
+            if (gid != 0) {
+                return true;
+            }
+        }
+    }
+
+    // Si ninguna capa tenía un tile en esa posición, es aire
+    return false;
+}

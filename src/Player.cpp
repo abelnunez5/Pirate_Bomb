@@ -266,22 +266,6 @@ void Player::UpdateState(float dt) {
 		}
 		break;
 	}
-
-	//Muerte por caida
-	//if (position.getY() > 2000)
-	//{
-	//	Engine::GetInstance().audio->PlayFx(dieFxId);
-
-	//	//pbody->SetPosition(96, 96);
-	//	pbody->SetPosition((int)respawnPosition.getX(), (int)respawnPosition.getY());
-
-	//	Engine::GetInstance().physics->SetLinearVelocity(pbody, { 0.0f, 0.0f });
-
-	//	currentState = PlayerState::IDLE;
-	//	anims.SetCurrent("idle");
-	//	onGround = true;
-	//	canDoubleJump = false;
-	//}
 }
 
 void Player::ApplyPhysics() {
