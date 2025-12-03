@@ -142,3 +142,14 @@ bool EntityManager::Update(float dt)
 
 	return ret;
 }
+
+void EntityManager::DestroyAllEnemies()
+{
+	for (const auto& entity : entities)
+	{
+		if (entity->type == EntityType::PICKLE || entity->type == EntityType::WHALE)
+		{
+			entity->pendingToDelete = true;
+		}
+	}
+}

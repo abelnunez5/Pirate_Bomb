@@ -153,6 +153,7 @@ bool Scene::PostUpdate()
 	}
 
 	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_F5) == KEY_DOWN) {
+		Engine::GetInstance().entityManager->DestroyAllEnemies();
 		Engine::GetInstance().map->LoadEntities(player);
 	}
 

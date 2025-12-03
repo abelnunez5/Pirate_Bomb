@@ -19,6 +19,7 @@
 Pickle::Pickle() : Entity(EntityType::PICKLE)
 {
 	name = "Pickle";
+	pbody = nullptr;
 }
 
 Pickle::~Pickle() {
@@ -31,6 +32,8 @@ bool Pickle::Awake() {
 }
 
 bool Pickle::Start() {
+
+	if (pbody != nullptr) return true;
 
 	// load tsx with animations
 	std::unordered_map<int, std::string> aliases = { {0,"giro"},{8,"idle"},{16,"preparaSalto?"},{17,"saltoPaArriba"},{20,"caida"},{22,"aterrizaje"}, {24, "daño"}, {29,"daño_suelo"}, {32,"llora_suelo"}, {35,"ataque"}, {42,"escupe"}};
@@ -221,7 +224,10 @@ void Pickle::Draw(float dt) {
 bool Pickle::CleanUp() {
 	LOG("Cleanup Pickle");
 	Engine::GetInstance().textures->UnLoad(texture);
-	Engine::GetInstance().physics->DeletePhysBody(pbody);
+	if (pbody != nullptr) {
+		Engine::GetInstance().physics->DeletePhysBody(pbody);
+		pbody = nullptr;
+	}
 	return true;
 }
 
@@ -254,11 +260,8 @@ void Pickle::OnCollisionEnd(PhysBody* physA, int tagA, PhysBody* physB, int tagB
 }
 
 
-
-
 //---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 //---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 
 
 //WHALE CODE
@@ -267,6 +270,7 @@ void Pickle::OnCollisionEnd(PhysBody* physA, int tagA, PhysBody* physB, int tagB
 Whale::Whale() : Entity(EntityType::WHALE)
 {
 	name = "Whale";
+	pbody = nullptr;
 }
 
 Whale::~Whale() {
@@ -279,6 +283,8 @@ bool Whale::Awake() {
 }
 
 bool Whale::Start() {
+
+	if (pbody != nullptr) return true;
 
 	// load tsx with animations
 	std::unordered_map<int, std::string> aliases = { {0,"giro"},{13,"idle"},{31,"ataque?"},{44,"daño1"},{48,"daño2"},{51,"findaño?"} };
@@ -436,7 +442,10 @@ void Whale::Draw(float dt) {
 bool Whale::CleanUp() {
 	LOG("Cleanup Whale");
 	Engine::GetInstance().textures->UnLoad(texture);
-	Engine::GetInstance().physics->DeletePhysBody(pbody);
+	if (pbody != nullptr) {
+		Engine::GetInstance().physics->DeletePhysBody(pbody);
+		pbody = nullptr;
+	}
 	return true;
 }
 

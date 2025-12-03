@@ -411,6 +411,17 @@ void Map::LoadEntities(std::shared_ptr<Player>& player) {
                 float y = objectNode.attribute("y").as_float();
                 std::string name = objectNode.attribute("name").as_string(); // Para leer el nombre
 
+                bool isAlive = true; // Por defecto vivo si no existe la propiedad
+                pugi::xml_node propertiesNode = objectNode.child("properties");
+                if (propertiesNode) {
+                    for (pugi::xml_node prop : propertiesNode.children("property")) {
+                        std::string propName = prop.attribute("name").as_string();
+                        if (propName == "isAlive") {
+                            isAlive = prop.attribute("value").as_bool();
+                        }
+                    }
+                }
+
                 // Create entity based on type
                 if (entityType == "Player") {
                     // Create Player entity
@@ -425,29 +436,34 @@ void Map::LoadEntities(std::shared_ptr<Player>& player) {
                 }
                 else if (entityType == "Pickle")
                 {
-                    std::shared_ptr<Entity> pickle = Engine::GetInstance().entityManager->CreateEntity(EntityType::PICKLE);
-                    pickle->position = Vector2D(x, y);
-
-                    std::string pickleName = objectNode.attribute("name").as_string();
-
-                    if (!pickleName.empty())
+                    if (isAlive)
                     {
-                        pickle->name = pickleName;
+                        std::shared_ptr<Entity> pickle = Engine::GetInstance().entityManager->CreateEntity(EntityType::PICKLE);
+                        pickle->position = Vector2D(x, y);
+
+                        std::string pickleName = objectNode.attribute("name").as_string();
+                        if (!pickleName.empty()) {
+                            pickle->name = pickleName;
+                        }
+
+                        pickle->Awake();
+                        pickle->Start();
                     }
-                    // Para cargar a los enemigos cuando estén creo
                 }
                 else if (entityType == "Whale")
                 {
-                    std::shared_ptr<Entity> whale = Engine::GetInstance().entityManager->CreateEntity(EntityType::WHALE);
-                    whale->position = Vector2D(x, y);
-
-                    std::string whaleName = objectNode.attribute("name").as_string();
-
-                    if (!whaleName.empty())
+                    if (isAlive)
                     {
-                        whale->name = whaleName;
+                        std::shared_ptr<Entity> whale = Engine::GetInstance().entityManager->CreateEntity(EntityType::WHALE);
+                        whale->position = Vector2D(x, y);
+
+                        std::string whaleName = objectNode.attribute("name").as_string();
+                        if (!whaleName.empty()) {
+                            whale->name = whaleName;
+                        }
+                        whale->Awake();
+                        whale->Start();
                     }
-                    // Para cargar a los enemigos cuando estén creo
                 }
                 else if (entityType == "Checkpoint")
                 {
@@ -507,6 +523,48 @@ void Map::SaveEntities(std::shared_ptr<Player> player) {
                     Vector2D playerPos = player->GetPosition();
                     objectNode.attribute("x").set_value(playerPos.getX());
                     objectNode.attribute("y").set_value(playerPos.getY());
+                }
+                else if (entityType == "Pickle" || entityType == "Whale") // Lógica para enemigos
+                {
+                    bool isAlive = false;
+                    Vector2D currentPos;
+
+                    for (const auto& entity : Engine::GetInstance().entityManager->entities)
+                    {
+                        // Comparamos por nombre y tipo para asegurar
+                        if (entity->name == objectName && entity->active)
+                        {
+                            isAlive = true;
+                            currentPos = entity->position;
+                            break;
+                        }
+                    }
+
+                    pugi::xml_node propertiesNode = objectNode.child("properties");
+                    if (!propertiesNode) {
+                        propertiesNode = objectNode.append_child("properties");
+                    }
+
+                    pugi::xml_node isAliveProp;
+                    for (pugi::xml_node prop : propertiesNode.children("property")) {
+                        if (std::string(prop.attribute("name").as_string()) == "isAlive") {
+                            isAliveProp = prop;
+                            break;
+                        }
+                    }
+                    if (!isAliveProp) {
+                        isAliveProp = propertiesNode.append_child("property");
+                        isAliveProp.append_attribute("name") = "isAlive";
+                        isAliveProp.append_attribute("type") = "bool";
+                    }
+
+                    isAliveProp.attribute("value").set_value(isAlive);
+
+                    if (isAlive) {
+                        // Si está vivo, actualizamos también su posición
+                        objectNode.attribute("x").set_value(currentPos.getX());
+                        objectNode.attribute("y").set_value(currentPos.getY());
+                    }
                 }
                 else if (entityType == "Checkpoint")
                 {                   

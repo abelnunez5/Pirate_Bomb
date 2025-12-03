@@ -15,6 +15,8 @@ CanonBall::~CanonBall() {}
 
 bool CanonBall::Start()
 {
+	if (pbody != nullptr) return true;
+
     texture = Engine::GetInstance().textures->Load("Assets/Textures/Pirate Bomb/Sprites/7-Objects/16-Enemy-Cannon/CanonBall.png");
 
 	if (texture)

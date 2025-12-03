@@ -173,7 +173,7 @@ bool Player::Jump() {
 		anims.SetCurrent("preparaSalto?");
 		onGround = false;
 		canDoubleJump = true;
-		groundContacts_ = 0;
+		//groundContacts_ = 0;
 		return true;
 	}
 	return false;
@@ -348,7 +348,10 @@ bool Player::CleanUp()
 {
 	LOG("Cleanup player");
 	Engine::GetInstance().textures->UnLoad(texture);
-	Engine::GetInstance().physics->DeletePhysBody(pbody);
+	if (pbody != nullptr) {
+		Engine::GetInstance().physics->DeletePhysBody(pbody);
+		pbody = nullptr;
+	}
 	return true;
 }
 

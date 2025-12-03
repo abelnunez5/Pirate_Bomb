@@ -267,7 +267,10 @@ bool Physics::PostUpdate()
 
     // Process bodies to delete after the world step
     for (PhysBody* physBody : bodiesToDelete) {
-        b2DestroyBody(physBody->body);
+        if (physBody) {
+            b2DestroyBody(physBody->body);
+            delete physBody;
+        }
     }
     bodiesToDelete.clear();
 
@@ -332,6 +335,7 @@ void Physics::BeginContact(b2ShapeId shapeA, b2ShapeId shapeB)
     PhysBody* physA = BodyToPhys(bodyA); //
     PhysBody* physB = BodyToPhys(bodyB); //
     if (!physA || !physB) return;                  // user data cleared
+    //if (!physA->listener || !physB->listener) return;
 
     // --- ¡CÓDIGO NUEVO! ---
     // Obtenemos el userData de las FORMAS (shapes)
@@ -368,7 +372,9 @@ void Physics::EndContact(b2ShapeId shapeA, b2ShapeId shapeB)
 
     PhysBody* physA = BodyToPhys(bodyA); 
     PhysBody* physB = BodyToPhys(bodyB); 
+
     if (!physA || !physB) return;
+    //if (!physA->listener || !physB->listener) return;
     if (IsPendingToDelete(physA) || IsPendingToDelete(physB)) return;
 
     // --- ¡CÓDIGO NUEVO! ---
@@ -405,6 +411,7 @@ void Physics::DeletePhysBody(PhysBody* physBody)
     {
         // Don’t change contact/sensor flags here (can mismatch event buffers).
         // Just clear user data so late events won’t dereference a dangling PhysBody*.
+        physBody->listener = nullptr;
         b2Body_SetUserData(physBody->body, nullptr);
     }
     bodiesToDelete.push_back(physBody);
