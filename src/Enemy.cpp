@@ -95,6 +95,7 @@ bool Pickle::Update(float dt) {
 	position.setY((float)y);
 
 	GetPhysicsValues();
+	pathfinding();
 	updateState(dt);
 	ApplyPhysics();
 	Draw(dt);
@@ -184,9 +185,92 @@ void Pickle::updateState(float dt)
 		anims.SetCurrent("ataque");
 		break;
 	case Pickle::PickleState::CHASING:
-		anims.SetCurrent("idle");
+	{
+		// Actualizamos cooldown
+		if (jumpCooldown > 0) jumpCooldown -= dt;
 
+		//posiciones
+		Vector2D myTile = Engine::GetInstance().map->WorldToMap((int)position.getX(), (int)position.getY());
+		Vector2D playerPos = Engine::GetInstance().scene->GetPlayerPosition();
+		Vector2D targetTile = Engine::GetInstance().map->WorldToMap((int)playerPos.getX(), (int)playerPos.getY());
+
+		//en pixeles
+		float pixelDistX = abs(playerPos.getX() - position.getX());
+		float pixelDistY = abs(playerPos.getY() - position.getY());
+
+		//hacer el Pathfinding
+		Engine::GetInstance().map->pathfinding->ResetPath(myTile);
+		Engine::GetInstance().map->pathfinding->PropagateAStar(ASTAR_HEURISTICS::MANHATTAN);
+		std::list<Vector2D>& path = Engine::GetInstance().map->pathfinding->pathTiles;
+
+		// Variables de movimiento
+		float targetX = position.getX(); 
+		bool shouldMove = false;
+
+		if (pixelDistX < 100.0f && pixelDistY < 64.0f)
+		{
+			targetX = playerPos.getX();
+			shouldMove = true;
+		}
+		else if (path.size() > 1)
+		{
+			auto it = path.begin();
+			std::advance(it, 1);
+			Vector2D nextTile = *it;
+
+			if (nextTile == targetTile) {
+				targetX = playerPos.getX();
+			}
+			else {
+				Vector2D nextPosWorld = Engine::GetInstance().map->MapToWorld((int)nextTile.getX(), (int)nextTile.getY());
+				targetX = nextPosWorld.getX() + 32;
+			}
+			shouldMove = true;
+		}
+
+		if (shouldMove)
+		{
+			if (position.getX() < targetX - 2) {
+				velocity.x = speed;
+				facingRight = true;
+				anims.SetCurrent("idle");
+			}
+			else if (position.getX() > targetX + 2) {
+				velocity.x = -speed;
+				facingRight = false;
+				anims.SetCurrent("idle");
+			}
+			else {
+				velocity.x = 0;
+			}
+		}
+		else {
+			velocity.x = 0;
+			anims.SetCurrent("idle");
+		}
+		if (path.size() > 1 && onGround && jumpCooldown <= 0.0f)
+		{
+			auto it = path.begin();
+			std::advance(it, 1);
+			Vector2D nextTile = *it;
+
+			bool pathGoesUp = (nextTile.getY() < myTile.getY());
+			bool pathGoesDown = (nextTile.getY() > myTile.getY());
+
+			int lookAheadX = facingRight ? (int)position.getX() + 30 : (int)position.getX() - 30;
+			bool isGroundAhead = Engine::GetInstance().map->IsTileSolid(lookAheadX, (int)position.getY() + 40);
+			bool isWallAhead = Engine::GetInstance().map->IsTileSolid(lookAheadX, (int)position.getY());
+
+			if (pathGoesUp || isWallAhead || (!isGroundAhead && !pathGoesDown))
+			{
+				Engine::GetInstance().physics->ApplyLinearImpulseToCenter(pbody, 0.0f, -jumpForce, true);
+				onGround = false;
+				anims.SetCurrent("preparaSalto?");
+				jumpCooldown = 1000.0f;
+			}
+		}
 		break;
+	}
 	case Pickle::PickleState::DAÑO:
 		anims.SetCurrent("daño");
 		break;
@@ -259,6 +343,24 @@ void Pickle::OnCollisionEnd(PhysBody* physA, int tagA, PhysBody* physB, int tagB
 	}
 }
 
+void Pickle::pathfinding() {
+	Vector2D playerPos = Engine::GetInstance().scene->GetPlayerPosition();
+	Vector2D myPos = position;
+
+	Vector2D playerTile = Engine::GetInstance().map->WorldToMap((int)playerPos.getX(), (int)playerPos.getY());
+	Vector2D myTile = Engine::GetInstance().map->WorldToMap((int)myPos.getX(), (int)myPos.getY());
+
+	int distance = myTile.distanceManhattan(playerTile);
+
+	int detectionRange = 5; // Tiles de distancia
+
+	if (distance <= detectionRange && currentState == PickleState::IDLE) {
+		currentState = PickleState::CHASING;
+	}
+	else if (distance > detectionRange * 1.5 && currentState == PickleState::CHASING) {
+		currentState = PickleState::IDLE;
+	}
+}
 
 //---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 //---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -475,3 +577,4 @@ void Whale::OnCollisionEnd(PhysBody* physA, int tagA, PhysBody* physB, int tagB)
 		break;
 	}
 }
+

@@ -357,13 +357,12 @@ bool Map::Load(std::string path, std::string fileName)
                 LOG("id : %d name : %s", layer->id, layer->name.c_str());
 				LOG("Layer width : %d Layer height : %d", layer->width, layer->height);
             }   
-            pathfinding = new Pathfinding();
         }
         else {
             LOG("Error while parsing map file: %s", mapPathName.c_str());
         }
     }
-
+    pathfinding = new Pathfinding();
     mapLoaded = ret;
     return ret;
 }
@@ -650,6 +649,60 @@ bool Map::IsTileSolid(int x, int y)
     return false;
 }
 
+bool Map::IsTileWalkable(int tileX, int tileY) const
+{
+    // 1. Límites del mapa
+    if (tileX < 0 || tileX >= mapData.width || tileY < 0 || tileY >= mapData.height) {
+        return false; // Fuera del mapa no se camina
+    }
+
+    // 2. Iteramos TODAS las capas
+    for (const auto& layer : mapData.layers)
+    {
+        // Solo miramos las capas que tienen colisiones físicas
+        if (layer->name == "BaseMap" || layer->name == "Platforms")
+        {
+            // Obtenemos el GID
+            int gid = layer->Get(tileX, tileY);
+
+            // Si hay un bloque (gid != 0), entonces ESTÁ BLOQUEADO
+            if (gid != 0) {
+                return false; // No es transitable
+            }
+        }
+    }
+
+    // Si ninguna capa tenía un bloque ahí, es suelo/aire transitable
+    return true;
+}
+
+bool Map::IsGridWalkable(int tileX, int tileY) const
+{
+    // 1. Comprobar límites del mapa
+    if (tileX < 0 || tileX >= mapData.width || tileY < 0 || tileY >= mapData.height) {
+        return false;
+    }
+
+    // 2. Iterar sobre las capas para ver si ALGUNA tiene un bloque sólido
+    for (const auto& layer : mapData.layers)
+    {
+        // Miramos tanto las plataformas flotantes como el mapa base (paredes)
+        if (layer->name == "Platforms" || layer->name == "BaseMap")
+        {
+            int gid = layer->Get(tileX, tileY);
+
+            // Si el GID es distinto de 0, hay un bloque -> NO se puede caminar
+            if (gid != 0) {
+                return false;
+            }
+        }
+    }
+
+    // Si pasamos todas las capas y ninguna tenía bloque, es transitable
+    return true;
+}
+
+
 
 Vector2D Map::GetMapSizeInTiles() const {
     return Vector2D((float)mapData.width, (float)mapData.height);
@@ -665,11 +718,10 @@ int Map::GetTileHeight() const {
 
 MapLayer* Map::GetNavigationLayer() {
     for (const auto& layer : mapData.layers) {
-        // Asegúrate de tener una capa llamada "Navigation" en Tiled, 
-        // o cambia este nombre por la capa donde pintes las paredes (ej: "BaseMap" o "Colisiones")
-        if (layer->name == "Navigation" || layer->name == "BaseMap") {
+        // CAMBIO: Buscamos "Platforms" en lugar de "BaseMap" o "Navigation"
+        if (layer->name == "Platforms") {
             return layer;
         }
     }
-    return mapData.layers.front(); // Fallback por si acaso
+    return mapData.layers.front();
 }
