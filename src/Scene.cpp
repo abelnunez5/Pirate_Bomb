@@ -106,6 +106,7 @@ bool Scene::Update(float dt)
 	if (Engine::GetInstance().input.get()->GetKey(SDL_SCANCODE_F9) == KEY_DOWN)	
 	{
 		Engine::GetInstance().render->debugDraw = !Engine::GetInstance().render->debugDraw;
+		Engine::GetInstance().map->pathfinding->DrawPath();
 	}
 
 	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_F11) == KEY_DOWN)
@@ -156,7 +157,6 @@ bool Scene::PostUpdate()
 	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_F6) == KEY_DOWN) {
 		Engine::GetInstance().map->SaveEntities(player);
 	}
-	//Engine::GetInstance().map->pathfinding->DrawPath();
 	return ret;
 }
 
