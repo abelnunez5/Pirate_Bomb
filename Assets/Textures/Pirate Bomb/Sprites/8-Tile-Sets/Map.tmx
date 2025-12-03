@@ -10,22 +10,22 @@
   </wangsets>
  </tileset>
  <objectgroup id="6" name="Entities">
-  <object id="28" name="Player" type="Player" x="125" y="537">
+  <object id="28" name="Player" type="Player" x="463" y="523">
    <point/>
   </object>
-  <object id="30" name="Pickle1" type="Pickle" x="825" y="549">
+  <object id="30" name="Pickle1" type="Pickle" x="858" y="551">
    <properties>
     <property name="isAlive" type="bool" value="true"/>
    </properties>
    <point/>
   </object>
-  <object id="47" name="Whale1" type="Whale" x="1855" y="718">
+  <object id="47" name="Whale1" type="Whale" x="2059" y="714">
    <properties>
     <property name="isAlive" type="bool" value="true"/>
    </properties>
    <point/>
   </object>
-  <object id="58" name="Whale2" type="Whale" x="2222" y="152">
+  <object id="58" name="Whale2" type="Whale" x="1991" y="152">
    <properties>
     <property name="isAlive" type="bool" value="true"/>
    </properties>
@@ -39,7 +39,7 @@
   </object>
   <object id="61" name="Check2" type="Checkpoint" x="1440" y="814.667">
    <properties>
-    <property name="isActive" type="bool" value="false"/>
+    <property name="isActive" type="bool" value="true"/>
    </properties>
    <point/>
   </object>
@@ -55,7 +55,7 @@
   <object id="64" name="CanonL" type="Canon" x="2464" y="546">
    <point/>
   </object>
-  <object id="65" name="Pickle2" type="Pickle" x="553" y="229">
+  <object id="65" name="Pickle2" type="Pickle" x="431" y="229">
    <properties>
     <property name="isAlive" type="bool" value="true"/>
    </properties>

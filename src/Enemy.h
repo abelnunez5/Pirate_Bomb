@@ -40,6 +40,8 @@ public:
 	void OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB);
 	void OnCollisionEnd(PhysBody* physA, int tagA, PhysBody* physB, int tagB);
 
+	bool Destroy() override;
+
 public:
 	//Declare Pickle parameters
 	float speed = 2.0f;

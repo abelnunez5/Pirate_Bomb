@@ -324,6 +324,12 @@ void Pickle::OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB) {
 		onGround = true;
 	}
 	break;
+	case ColliderType::DEATH_ZONE:
+	{
+		LOG("Sa matao");
+		Destroy();
+	}
+	break;
 	default:
 		break;
 	}
@@ -360,6 +366,14 @@ void Pickle::pathfinding() {
 	else if (distance > detectionRange * 1.5 && currentState == PickleState::CHASING) {
 		currentState = PickleState::IDLE;
 	}
+}
+
+bool Pickle::Destroy()
+{
+	//LOG("Destroying item");
+	active = false;
+	pendingToDelete = true;
+	return true;
 }
 
 //---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

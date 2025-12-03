@@ -74,7 +74,7 @@ bool Player::Start() {
 	int sensorHeight = 5; // Delgado
 
 	// Lo colocamos en la parte de abajo del cuerpo principal
-	int sensorOffsetY = (48 / 2) - (sensorHeight / 2);
+	int sensorOffsetY = (48 / 2) + (sensorHeight / 2);
 
 	Engine::GetInstance().physics->AddSensorFixture(
 		pbody,
