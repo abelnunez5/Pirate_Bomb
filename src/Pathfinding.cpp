@@ -129,26 +129,7 @@ void Pathfinding::DrawPath() {
 
 bool Pathfinding::IsWalkable(int x, int y) {
 
-    bool isWalkable = false;
-
-    // L11: TODO 3: return true only if x and y are within map limits
-    // and the tile is walkable (not blocked)
-    if(layerNav != nullptr) {
-
-		//Check map limits
-        if (x >= 0 && x < map->GetMapSizeInTiles().getX() &&
-            y >= 0 && y < map->GetMapSizeInTiles().getY()) {
-			//Get the gid of the tile
-            int gid = layerNav->Get(x, y);
-
-			//Check if the gid is different from the blocked gid
-            if (gid != blockedGid) {
-                isWalkable = true;
-            }
-        }
-	}
-
-    return isWalkable;
+    return map->IsGridWalkable(x, y);
 }
 
 void Pathfinding::PropagateBFS() {
@@ -269,33 +250,30 @@ void Pathfinding::PropagateDijkstra() {
 }
 
 void Pathfinding::PropagateAStar(ASTAR_HEURISTICS heuristic) {
-
-    // L13: TODO 2: Adapt Dijkstra algorithm for AStar. Consider the different heuristics
-
+    // Obtenemos posiciones
     Vector2D playerPos = Engine::GetInstance().scene.get()->GetPlayerPosition();
     Vector2D playerPosTile = Engine::GetInstance().map.get()->WorldToMap((int)playerPos.getX(), (int)playerPos.getY());
 
     bool foundDestination = false;
-    if (frontierAStar.size() > 0) {
+
+    // --- CAMBIO CLAVE: Usamos 'while' para que calcule TODO el camino de golpe ---
+    while (!frontierAStar.empty() && !foundDestination) {
+
+        // 1. Sacamos el nodo con mayor prioridad (menor coste)
         Vector2D frontierTile = frontierAStar.top().second;
-
-        if (frontierTile == playerPosTile) {
-            foundDestination = true;
-
-            //When the destination is reach, call the function ComputePath
-            ComputePath(frontierTile.getX(), frontierTile.getY());
-        }
-    }
-
-    //If frontier queue contains elements pop the first element and find the neighbors
-    if (frontierAStar.size() > 0 && !foundDestination) {
-
-        //Get the value of the firt element in the queue
-        Vector2D frontierTile = frontierAStar.top().second;
-        //remove the first element from the queue
         frontierAStar.pop();
 
+        // 2. ¿Hemos llegado al destino?
+        if (frontierTile == playerPosTile) {
+            foundDestination = true;
+            ComputePath(frontierTile.getX(), frontierTile.getY());
+            return; // ¡Camino encontrado! Salimos.
+        }
+
+        // 3. Expandir vecinos
         std::list<Vector2D> neighbors;
+
+        // Usamos IsWalkable (que ahora debería llamar a map->IsGridWalkable si aplicaste el fix anterior)
         if (IsWalkable(frontierTile.getX() + 1, frontierTile.getY())) {
             neighbors.push_back(Vector2D((int)frontierTile.getX() + 1, (int)frontierTile.getY()));
         }
@@ -309,29 +287,18 @@ void Pathfinding::PropagateAStar(ASTAR_HEURISTICS heuristic) {
             neighbors.push_back(Vector2D((int)frontierTile.getX(), (int)frontierTile.getY() - 1));
         }
 
-        //For each neighbor, if not visited, add it to the frontier queue and visited list
+        // 4. Procesar vecinos
         for (const auto& neighbor : neighbors) {
 
-            // the movement cost from the start point A to the current tile.
             int g = costSoFar[(int)frontierTile.getX()][(int)frontierTile.getY()] + MovementCost((int)neighbor.getX(), (int)neighbor.getY());
-
-            // the estimated movement cost from the current square to the destination point.
             int h = 0;
 
-            switch (heuristic)
-            {
-            case ASTAR_HEURISTICS::MANHATTAN:
-                h = neighbor.distanceManhattan(playerPosTile);
-                break;
-            case ASTAR_HEURISTICS::EUCLIDEAN:
-                h = neighbor.distanceEuclidean(playerPosTile);
-                break;
-            case ASTAR_HEURISTICS::SQUARED:
-                h = neighbor.distanceSquared(playerPosTile);
-                break;
+            switch (heuristic) {
+            case ASTAR_HEURISTICS::MANHATTAN: h = neighbor.distanceManhattan(playerPosTile); break;
+            case ASTAR_HEURISTICS::EUCLIDEAN: h = neighbor.distanceEuclidean(playerPosTile); break;
+            case ASTAR_HEURISTICS::SQUARED:   h = neighbor.distanceSquared(playerPosTile);   break;
             }
 
-            // A* Priority function
             int f = g + h;
 
             if (std::find(visited.begin(), visited.end(), neighbor) == visited.end() || g < costSoFar[neighbor.getX()][neighbor.getY()]) {
@@ -341,7 +308,6 @@ void Pathfinding::PropagateAStar(ASTAR_HEURISTICS heuristic) {
                 breadcrumbs.push_back(frontierTile);
             }
         }
-
     }
 }
 

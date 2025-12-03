@@ -35,6 +35,8 @@ public:
 
 	void Draw(float dt);
 
+	void pathfinding();
+
 	void OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB);
 	void OnCollisionEnd(PhysBody* physA, int tagA, PhysBody* physB, int tagB);
 
@@ -48,7 +50,7 @@ public:
 	//Audio fx
 
 	PhysBody* pbody;
-	float jumpForce = 4.5f; // The force to apply when jumping
+	float jumpForce = 6.0f; // The force to apply when jumping
 
 	bool onGround = true;
 	bool facingRight = false;
@@ -58,6 +60,10 @@ private:
 	b2Vec2 velocity;
 
 	AnimationSet anims;
+
+	float jumpCooldown = 0.0f;
+	float pathTimer = 0.0f;    
+	Vector2D currentTarget;     
 
 	enum class PickleState {
 		IDLE,

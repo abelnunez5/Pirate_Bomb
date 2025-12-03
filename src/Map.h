@@ -141,6 +141,8 @@ public:
     Vector2D WorldToMap(int x, int y);
 
     bool IsTileSolid(int x, int y);
+    bool IsTileWalkable(int tileX, int tileY) const;
+    bool IsGridWalkable(int tileX, int tileY) const;
 
     MapLayer* GetNavigationLayer();
     Vector2D GetMapSizeInTiles() const;
