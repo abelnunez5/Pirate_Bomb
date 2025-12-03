@@ -41,7 +41,7 @@ bool Scene::Start()
 
 	//L06 TODO 3: Call the function to load the map. 
 	//Engine::GetInstance().map->Load("Assets/Maps/", "MapTemplate.tmx");
-	Engine::GetInstance().map->Load("Assets/Textures/Pirate Bomb/Sprites/8-Tile-Sets/", "Map.tmx");
+	Engine::GetInstance().map->Load("Assets/Maps/", "Map.tmx");
 
 	Engine::GetInstance().map->LoadEntities(player);
 

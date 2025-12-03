@@ -10,7 +10,7 @@
   </wangsets>
  </tileset>
  <objectgroup id="6" name="Entities">
-  <object id="28" name="Player" type="Player" x="463" y="523">
+  <object id="28" name="Player" type="Player" x="125.22" y="851.398">
    <point/>
   </object>
   <object id="30" name="Pickle1" type="Pickle" x="858" y="551">
