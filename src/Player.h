@@ -41,6 +41,8 @@ public:
 
 	void Draw(float dt);
 
+	void DrawHUD();
+
 	// L08 TODO 6: Define OnCollision function for the player. 
 	void OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB);
 	void OnCollisionEnd(PhysBody* physA, int tagA, PhysBody* physB, int tagB);
@@ -75,6 +77,13 @@ public:
 	bool isGodMode = false;
 
 	Vector2D respawnPosition;
+
+	//HUD variables
+	SDL_Texture* hud = NULL;
+	SDL_Texture* hud_lives = NULL;
+	SDL_Texture* hud_bombs = NULL;
+	int lives = 3;
+	int bombs = 3;
 
 private: 
 	b2Vec2 velocity;

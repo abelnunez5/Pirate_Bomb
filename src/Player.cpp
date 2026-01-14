@@ -85,6 +85,10 @@ bool Player::Start() {
 		PLAYER_FEET_TAG // <- Le pasamos el tag de los pies
 	);
 
+	//HUD loads
+	hud = Engine::GetInstance().textures->Load("Assets/Textures/Pirate Bomb/Sprites/HUD/hud.png");
+	hud_bombs = Engine::GetInstance().textures->Load("Assets/Textures/Pirate Bomb/Sprites/HUD/hud_bombs.png");
+	hud_lives = Engine::GetInstance().textures->Load("Assets/Textures/Pirate Bomb/Sprites/HUD/Heart.png");
 	//initialize audio effect
 	pickCoinFxId = Engine::GetInstance().audio->LoadFx("Assets/Audio/Fx/coin-collision-sound-342335.wav");
 	dieFxId = Engine::GetInstance().audio->LoadFx("Assets/Audio/Fx/Retro Swooosh 02.wav");
@@ -107,6 +111,7 @@ bool Player::Update(float dt)
 	Teleport();
 	UpdateState(dt);
 	ApplyPhysics();
+	DrawHUD();
 	//Draw(dt);
 	return true;
 }
@@ -486,6 +491,27 @@ void Player::ToggleGodMode()
 	{
 		Engine::GetInstance().physics->SetBodyType(pbody, bodyType::DYNAMIC);
 		LOG("God Mode OFF");
+	}
+}
+
+void Player::DrawHUD()
+{
+	// Draw HUD
+	SDL_Rect hudRect = { 0, 0, 200, 109 };
+	SDL_Rect livesRect = { 0, 0, 22, 19 };
+	SDL_Rect bombsRect = { 0, 0, 26, 23 };
+	Engine::GetInstance().render->DrawTexture(hud, 10,10, &hudRect,0.0f);
+
+	for (int i = 0; i < lives; i++)
+	{
+		int posX = 73 + (i * 26);
+		Engine::GetInstance().render->DrawTexture(hud_lives, posX, 24, &livesRect, 0.0f);
+	}
+	
+	for (int i = 0; i < bombs; i++)
+	{
+		int posX = 70 + (i * 27.25f);
+		Engine::GetInstance().render->DrawTexture(hud_bombs, posX, 61, &bombsRect, 0.0f);
 	}
 }
 
