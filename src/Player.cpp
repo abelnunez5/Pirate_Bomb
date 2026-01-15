@@ -12,6 +12,7 @@
 #include "EntityManager.h"
 #include "Map.h"
 #include "Enemy.h"
+#include "Live_Item.h"
 
 #include <algorithm>
 #include <cmath>
@@ -368,6 +369,7 @@ void Player::OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB) {
 	PhysBody* other = (physA->ctype == ColliderType::PLAYER) ? physB : physA;
 	int otherTag = (physA->ctype == ColliderType::PLAYER) ? tagB : tagA;
 
+	//Live_Item* heart = (Live_Item*)physB->listener;
 	Entity* enemyEntity = (Entity*)other->listener;
 
 	// Usamos el 'other' en el switch, como antes
@@ -391,11 +393,37 @@ void Player::OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB) {
 		}
 		break;
 	}
-	case ColliderType::ITEM:
-		//LOG("Collision ITEM");
+	case ColliderType::LIVE:
+		/*Engine::GetInstance().audio->PlayFx(pickCoinFxId);
+		lives++;
+		physB->listener = nullptr;
+		heart->OnPicked();
+
+		if (physB && physB->listener)
+		{
+			Entity* item = (Entity*)physB->listener;
+			
+			physB->listener = nullptr;
+			
+			item->pendingToDelete = true;
+		}
+		break;*/
+	{
+		// 1. Evitamos que se ejecute dos veces si ya está marcado
+		Live_Item* heart = (Live_Item*)physB->listener;
+		if (heart == nullptr || heart->pendingToDelete) break;
+
+		// 2. Lógica de recogida
 		Engine::GetInstance().audio->PlayFx(pickCoinFxId);
-		physB->listener->Destroy();
-		break;
+		lives++;
+
+		// 3. Desvincular física para que el Player NO crea que sigue chocando
+		physB->listener = nullptr;
+
+		// 4. Activar animación
+		heart->OnPicked();
+	}
+	break;
 
 	case ColliderType::DEATH_ZONE:
 		//LOG("Collision DEATH_ZONE");
@@ -500,14 +528,21 @@ void Player::DrawHUD()
 	SDL_Rect hudRect = { 0, 0, 200, 109 };
 	SDL_Rect livesRect = { 0, 0, 22, 19 };
 	SDL_Rect bombsRect = { 0, 0, 26, 23 };
-	Engine::GetInstance().render->DrawTexture(hud, 10,10, &hudRect,0.0f);
+	Engine::GetInstance().render->DrawTexture(hud, 10, 10, &hudRect, 0.0f);
 
+	if (lives >= 3) {
+		lives = 3;
+	}
 	for (int i = 0; i < lives; i++)
 	{
 		int posX = 73 + (i * 26);
 		Engine::GetInstance().render->DrawTexture(hud_lives, posX, 24, &livesRect, 0.0f);
 	}
 	
+	if (bombs >= 3)
+	{
+		bombs = 3;
+	}
 	for (int i = 0; i < bombs; i++)
 	{
 		int posX = 70 + (i * 27.25f);

@@ -498,6 +498,24 @@ void Map::LoadEntities(std::shared_ptr<Player>& player) {
                         canon->name = canonName;
                     }
                 }
+                else if (entityType == "Live")    
+                {
+                    std::shared_ptr<Entity> live = Engine::GetInstance().entityManager->CreateEntity(EntityType::LIVE);
+                    live->position = Vector2D(x, y);
+
+                    std::string liveName = objectNode.attribute("name").as_string();
+                    if (!liveName.empty()) {
+                        live->name = liveName;
+                    }
+                    live->Awake();
+                    live->Start();
+
+                }
+                else if (entityType == "BombItem")    
+                {
+                    std::shared_ptr<Entity> bombItem = Engine::GetInstance().entityManager->CreateEntity(EntityType::BOMB_ITEM);
+                    bombItem->position = Vector2D(x, y);
+				}
             }
         }
     }

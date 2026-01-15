@@ -27,11 +27,12 @@ public:
 	bool isPicked = false;
 
 private:
-
+	//COIN?
 	SDL_Texture* texture;
 	const char* texturePath;
 	int texW, texH;
 
 	//L08 TODO 4: Add a physics to an item
 	PhysBody* pbody;
+
 };

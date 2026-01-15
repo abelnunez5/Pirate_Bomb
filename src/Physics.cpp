@@ -81,6 +81,8 @@ bool Physics::PreUpdate()
 
 PhysBody* Physics::CreateRectangle(int x, int y, int width, int height, bodyType type, int tag, float friction)
 {
+   
+
         b2BodyDef def = b2DefaultBodyDef();
 
         def.type = ToB2Type(type);
@@ -373,31 +375,20 @@ void Physics::EndContact(b2ShapeId shapeA, b2ShapeId shapeB)
     PhysBody* physA = BodyToPhys(bodyA); 
     PhysBody* physB = BodyToPhys(bodyB); 
 
-    if (!physA || !physB) return;
-    //if (!physA->listener || !physB->listener) return;
-    if (IsPendingToDelete(physA) || IsPendingToDelete(physB)) return;
+    // SI ALGUNO ES NULL O ESTÁ MARCADO PARA BORRAR, SALIMOS YA
+    if (!physA || !physB || IsPendingToDelete(physA) || IsPendingToDelete(physB)) return;
 
-    // --- ¡CÓDIGO NUEVO! ---
-    // Obtenemos el userData de las FORMAS (shapes)
-    void* userDataA = b2Shape_GetUserData(shapeA);
-    void* userDataB = b2Shape_GetUserData(shapeB);
+    // Obtenemos los tags de las formas
+    int tagA = static_cast<int>(reinterpret_cast<uintptr_t>(b2Shape_GetUserData(shapeA)));
+    int tagB = static_cast<int>(reinterpret_cast<uintptr_t>(b2Shape_GetUserData(shapeB)));
 
-    // Convertimos el puntero (void*) de vuelta al 'tag' (int)
-    int tagA = static_cast<int>(reinterpret_cast<uintptr_t>(userDataA));
-    int tagB = static_cast<int>(reinterpret_cast<uintptr_t>(userDataB));
-    // --- FIN CÓDIGO NUEVO ---
-
-
-    // --- LLAMADAS MODIFICADAS ---
-    if (physA->listener && !IsPendingToDelete(physA)) {
-        // ANTES: physA->listener->OnCollisionEnd(physA, physB);
-        // AHORA:
+    // LLAMADA SEGURA PARA A
+    if (physA->listener && physA->listener->active) {
         physA->listener->OnCollisionEnd(physA, tagA, physB, tagB);
     }
 
-    if (physB->listener && !IsPendingToDelete(physB)) {
-        // ANTES: physB->listener->OnCollisionEnd(physB, physA);
-        // AHORA:
+    // LLAMADA SEGURA PARA B (Donde te da el error de lectura)
+    if (physB && physB->listener && physB->listener->active) {
         physB->listener->OnCollisionEnd(physB, tagB, physA, tagA);
     }
 }

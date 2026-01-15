@@ -82,7 +82,7 @@ public:
 	SDL_Texture* hud = NULL;
 	SDL_Texture* hud_lives = NULL;
 	SDL_Texture* hud_bombs = NULL;
-	int lives = 3;
+	int lives = 2;
 	int bombs = 3;
 
 private: 

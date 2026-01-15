@@ -9,6 +9,7 @@
 #include "Checkpoint.h"
 #include "Canon.h"
 #include "CanonBall.h"
+#include "Live_item.h"
 
 EntityManager::EntityManager() : Module()
 {
@@ -94,6 +95,13 @@ std::shared_ptr<Entity> EntityManager::CreateEntity(EntityType type)
 	case EntityType::WHALE:
 		entity = std::make_shared<Whale>();
 		break;
+	case EntityType::LIVE:
+		entity = std::make_shared<Live_Item>();
+		break;
+	case EntityType::BOMB_ITEM:
+		//entity = std::make_shared<BombItem>();
+		break;
+	case EntityType::UNKNOWN:
 	default:
 		break;
 	}

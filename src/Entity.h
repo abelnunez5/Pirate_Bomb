@@ -12,6 +12,8 @@ enum class EntityType
 	CANON,
 	CANONBALL,
 	CHECKPOINT,
+	LIVE,
+	BOMB_ITEM,
 	UNKNOWN
 };
 
