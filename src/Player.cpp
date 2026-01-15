@@ -394,20 +394,6 @@ void Player::OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB) {
 		break;
 	}
 	case ColliderType::LIVE:
-		/*Engine::GetInstance().audio->PlayFx(pickCoinFxId);
-		lives++;
-		physB->listener = nullptr;
-		heart->OnPicked();
-
-		if (physB && physB->listener)
-		{
-			Entity* item = (Entity*)physB->listener;
-			
-			physB->listener = nullptr;
-			
-			item->pendingToDelete = true;
-		}
-		break;*/
 	{
 		// 1. Evitamos que se ejecute dos veces si ya está marcado
 		Live_Item* heart = (Live_Item*)physB->listener;
@@ -585,14 +571,6 @@ void Player::Death()
 	anims.SetCurrent("idle");
 	onGround = true;
 	canDoubleJump = false;
-}
-
-bool Player::Destroy()
-{
-	LOG("Destroying Player");
-	active = false;
-	pendingToDelete = true;
-	return true;
 }
 
 
