@@ -23,6 +23,8 @@ public:
 
 	bool CleanUp();
 
+	bool Destroy();
+
 	bool Jump();
 
 	bool DoubleJump();

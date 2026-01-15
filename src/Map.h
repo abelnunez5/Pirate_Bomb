@@ -160,4 +160,6 @@ private:
     MapData mapData;
 
     pugi::xml_document mapFileXML;
+
+    std::list<PhysBody*> colliderList;
 };

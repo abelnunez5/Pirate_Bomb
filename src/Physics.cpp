@@ -393,12 +393,11 @@ void Physics::EndContact(b2ShapeId shapeA, b2ShapeId shapeB)
     }
 }
 
-
-
 void Physics::DeletePhysBody(PhysBody* physBody)
 {
 	if (B2_IS_NULL(world)) return; // world already destroyed
-    if (physBody && !B2_IS_NULL(physBody->body) && physBody->listener->active)
+
+    if (physBody && !B2_IS_NULL(physBody->body) && physBody->listener && physBody->listener->active)
     {
         // Don’t change contact/sensor flags here (can mismatch event buffers).
         // Just clear user data so late events won’t dereference a dangling PhysBody*.
@@ -407,8 +406,6 @@ void Physics::DeletePhysBody(PhysBody* physBody)
     }
     bodiesToDelete.push_back(physBody);
 }
-
-
 
 bool Physics::IsPendingToDelete(PhysBody* physBody) {
     bool pendingToDelete = false;

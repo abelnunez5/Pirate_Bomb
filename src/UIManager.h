@@ -2,6 +2,7 @@
 
 #include "Module.h"
 #include "UIElement.h"
+#include <memory>
 
 #include <list>
 
