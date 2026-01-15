@@ -2,8 +2,17 @@
 
 #include "Module.h"
 #include "Player.h"
+#include "UIButton.h"
 
 struct SDL_Texture;
+
+enum class SceneID
+{
+	INTRO_SCREEN,
+	MAIN_MENU,
+	LEVEL1,
+	LEVEL2
+};
 
 class Scene : public Module
 {
@@ -21,7 +30,7 @@ public:
 	bool Start();
 
 	// Called before all Updates
-	bool PreUpdate();
+	bool PreUpdate() override;
 
 	// Called each loop iteration
 	bool Update(float dt);
@@ -34,13 +43,44 @@ public:
 
 	Vector2D GetPlayerPosition();
 
+	bool OnUIMouseClickEvent(UIElement* uiElement);
+
+	void ChangeScene(SceneID newScene);
+	void UnloadCurrentScene();
+	void LoadScene(SceneID newScene);
+
+private:
+
+	// L17 TODO 3: Define specific function for main menu scene: Load, Unload, Handle UI events
+	void LoadMainMenu();
+	void UnloadMainMenu();
+	void UpdateMainMenu(float dt);
+
+	void HandleMainMenuUIEvents(UIElement* uiElement);
+
+	// L17 TODO 4: Define specific functions for level1 scene: Load, Unload, Update, PostUpdate
+	void LoadLevel1();
+	void UnloadLevel1();
+	void UpdateLevel1(float dt);
+	void PostUpdateLevel1();
+
+	// L17 TODO 5: Define specific functions for level2 scene: Load, Unload, Update
+	void LoadLevel2();
+	void UnloadLevel2();
+	void UpdateLevel2(float dt);
+
 private:
 
 	//L03: TODO 3b: Declare a Player attribute
 	std::shared_ptr<Player> player;
 
+	bool moveToNewScene = false;
+	SceneID sceneToLoad;
+
 	bool showDebugMenu = false;
 	SDL_Texture* debugMenuTexture = nullptr;
 	int debugMenuW = 0;
 	int debugMenuH = 0;
+
+	SceneID currentScene = SceneID::MAIN_MENU;
 };

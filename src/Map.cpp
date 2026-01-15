@@ -114,6 +114,12 @@ bool Map::CleanUp()
     }
     mapData.layers.clear();
 
+    for (const auto& collider : colliderList) {
+        Engine::GetInstance().physics->DeletePhysBody(collider);
+    }
+
+    colliderList.clear();
+
     return true;
 }
 
@@ -234,6 +240,7 @@ bool Map::Load(std::string path, std::string fileName)
 
                             PhysBody* c1 = Engine::GetInstance().physics.get()->CreateRectangle(centerX, centerY, colliderWidth, colliderHeight, STATIC);
                             c1->ctype = ColliderType::PLATFORM;
+                            colliderList.push_back(c1);
                         }
                     }
                 }
@@ -311,6 +318,7 @@ bool Map::Load(std::string path, std::string fileName)
 
                             PhysBody* c1 = Engine::GetInstance().physics.get()->CreateRectangle(centerX, centerY, colliderWidth, colliderHeight, STATIC);
                             c1->ctype = ColliderType::PLATFORM;
+                            colliderList.push_back(c1);
                         }
                     }
                 }
@@ -334,6 +342,7 @@ bool Map::Load(std::string path, std::string fileName)
             PhysBody* deathSensor = Engine::GetInstance().physics->CreateRectangle(centerX, centerY, mapPixelWidth, sensorHeight,bodyType::STATIC);
 
             deathSensor->ctype = ColliderType::DEATH_ZONE;
+            colliderList.push_back(deathSensor);
         }
 
         // L06: TODO 5: LOG all the data loaded iterate all tilesetsand LOG everything
@@ -427,6 +436,7 @@ void Map::LoadEntities(std::shared_ptr<Player>& player) {
                     if (player == nullptr) {
                         player = std::dynamic_pointer_cast<Player>(Engine::GetInstance().entityManager->CreateEntity(EntityType::PLAYER));
                         player->position = Vector2D(x, y);
+                        player->Start();
                     }
                     //If the player already exists, just set its position
                     else {
@@ -485,6 +495,10 @@ void Map::LoadEntities(std::shared_ptr<Player>& player) {
                             }
                         }
                     }
+
+                    checkpoint->Awake();
+                    checkpoint->Start();
+
                 }
                 else if (entityType == "Canon")    
                 {
@@ -497,6 +511,9 @@ void Map::LoadEntities(std::shared_ptr<Player>& player) {
                     {
                         canon->name = canonName;
                     }
+
+                    canon->Awake();
+                    canon->Start();
                 }
             }
         }

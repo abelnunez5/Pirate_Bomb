@@ -67,8 +67,6 @@ bool Render::Awake()
 	font = TTF_OpenFont("Assets/Fonts/arial.ttf", 25);
 
 	return ret;
-
-	return ret;
 }
 
 // Called before the first frame

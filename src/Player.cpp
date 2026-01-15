@@ -552,6 +552,14 @@ void Player::Death()
 	canDoubleJump = false;
 }
 
+bool Player::Destroy()
+{
+	LOG("Destroying Player");
+	active = false;
+	pendingToDelete = true;
+	return true;
+}
+
 
 
 
