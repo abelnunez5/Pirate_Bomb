@@ -188,6 +188,35 @@ bool Render::DrawTexture(SDL_Texture* texture, int x, int y, const SDL_Rect* sec
 	return ret;
 }
 
+bool Render::DrawTextureSized(SDL_Texture* texture, int x, int y, int w, int h, const SDL_Rect* section) const
+{
+	bool ret = true;
+
+	SDL_FRect srcRect;
+	SDL_FRect dstRect;
+
+	dstRect.x = (float)x;
+	dstRect.y = (float)y;
+	dstRect.w = (float)w;
+	dstRect.h = (float)h;
+
+	if (section != nullptr)
+	{
+		srcRect.x = (float)section->x;
+		srcRect.y = (float)section->y;
+		srcRect.w = (float)section->w;
+		srcRect.h = (float)section->h;
+	}
+
+	if (SDL_RenderTexture(renderer, texture, section != nullptr ? &srcRect : nullptr, &dstRect) == false)
+	{
+		LOG("Cannot draw texture sized to screen. SDL_RenderTexture error: %s", SDL_GetError());
+		ret = false;
+	}
+
+	return ret;
+}
+
 bool Render::DrawRectangle(const SDL_Rect& rect, Uint8 r, Uint8 g, Uint8 b, Uint8 a, bool filled, bool use_camera) const
 {
 	bool ret = true;

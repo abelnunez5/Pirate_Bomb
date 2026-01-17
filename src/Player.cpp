@@ -471,7 +471,7 @@ void Player::OnCollisionEnd(PhysBody* physA, int tagA, PhysBody* physB, int tagB
 		// Solo reacciona si los pies dejan de tocar
 		if (playerTag == PLAYER_FEET_TAG)
 		{
-			LOG("End Collision PLATFORM with FEET");
+			//LOG("End Collision PLATFORM with FEET");
 			if (groundContacts_ > 0) {
 				groundContacts_--;
 			}

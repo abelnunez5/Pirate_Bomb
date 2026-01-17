@@ -49,6 +49,8 @@ public:
 	int GetTargetFrameRate() const;
 	void SetTargetFrameRate(int rate);
 
+	void QuitGame() { exitRequeted = true; }
+
 private:
 
 	// Private constructor to prevent instantiation
@@ -133,5 +135,7 @@ private:
 
 	//L05 TODO 2: Declare a xml_document to load the config file
 	pugi::xml_document configFile;
+
+	bool exitRequeted = false;
 
 };

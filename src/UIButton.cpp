@@ -40,27 +40,44 @@ bool UIButton::Update(float dt)
 		else {
 			state = UIElementState::NORMAL;
 		}
-
-		//L16: TODO 4: Draw the button according the GuiControl State
-		switch (state)
-		{
-		case UIElementState::DISABLED:
-			Engine::GetInstance().render->DrawRectangle(bounds, 200, 200, 200, 255, true, false);
-			break;
-		case UIElementState::NORMAL:
-			Engine::GetInstance().render->DrawRectangle(bounds, 0, 0, 255, 255, true, false);
-			break;
-		case UIElementState::FOCUSED:
-			Engine::GetInstance().render->DrawRectangle(bounds, 0, 0, 20, 255, true, false);
-			break;
-		case UIElementState::PRESSED:
-			Engine::GetInstance().render->DrawRectangle(bounds, 0, 255, 0, 255, true, false);
-			break;
-		}
-
-		Engine::GetInstance().render->DrawText(text.c_str(), bounds.x, bounds.y, bounds.w, bounds.h, {255,255,255,255});
-
 	}
+
+	int frameHeight = 70;
+	section.x = 0;
+	section.w = bounds.w;
+	section.h = frameHeight;
+
+	//L16: TODO 4: Draw the button according the GuiControl State
+	switch (state)
+	{
+	case UIElementState::DISABLED:
+		section.y = 0;
+		break;
+	case UIElementState::NORMAL:
+		section.y = frameHeight;
+		break;
+	case UIElementState::FOCUSED:
+		section.y = frameHeight * 2;
+		break;
+	case UIElementState::PRESSED:
+	case UIElementState::SELECTED:
+		section.y = frameHeight * 3;
+		break;
+	default:
+		section.y = frameHeight;
+		break;
+	}
+
+	if (texture != nullptr)
+	{
+		Engine::GetInstance().render->DrawTexture(texture, bounds.x, bounds.y, &section);
+	}
+	else
+	{
+		Engine::GetInstance().render->DrawRectangle(bounds, 255, 0, 255, 255, true, false);
+	}
+
+	Engine::GetInstance().render->DrawText(text.c_str(), bounds.x + 5, bounds.y + 5, bounds.w - 10, bounds.h - 10, { 0,0,0 });	
 
 	return false;
 }

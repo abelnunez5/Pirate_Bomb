@@ -135,7 +135,7 @@ bool Engine::Update() {
     bool ret = true;
     PrepareUpdate();
 
-    if (input->GetWindowEvent(WE_QUIT) == true)
+    if (input->GetWindowEvent(WE_QUIT) == true || exitRequeted)
         ret = false;
 
     if (ret == true)

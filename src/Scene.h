@@ -3,6 +3,7 @@
 #include "Module.h"
 #include "Player.h"
 #include "UIButton.h"
+#include <fstream>
 
 struct SDL_Texture;
 
@@ -69,6 +70,8 @@ private:
 	void UnloadLevel2();
 	void UpdateLevel2(float dt);
 
+	bool HasSaveGame() const;
+
 private:
 
 	//L03: TODO 3b: Declare a Player attribute
@@ -81,6 +84,13 @@ private:
 	SDL_Texture* debugMenuTexture = nullptr;
 	int debugMenuW = 0;
 	int debugMenuH = 0;
+
+	SDL_Texture* mainMenuBackground = nullptr;
+	SDL_Texture* play_btnTexture = nullptr;
+	SDL_Texture* continue_btnTexture = nullptr;
+	SDL_Texture* settings_btnTexture = nullptr;
+	SDL_Texture* credits_btnTexture = nullptr;
+	SDL_Texture* exit_btnTexture = nullptr;
 
 	SceneID currentScene = SceneID::MAIN_MENU;
 };

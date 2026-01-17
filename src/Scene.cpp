@@ -29,8 +29,6 @@ bool Scene::Awake()
 {
 	LOG("Loading Scene");
 	bool ret = true;
-
-	LoadScene(currentScene);
 	
 	return ret;
 }
@@ -44,6 +42,8 @@ bool Scene::Start()
 	{
 		Engine::GetInstance().textures->GetSize(debugMenuTexture, debugMenuW, debugMenuH);
 	}
+
+	LoadScene(currentScene);
 
 	return true;
 }
@@ -131,8 +131,6 @@ bool Scene::CleanUp()
 	return true;
 }
 
-
-
 // *********************************************
 // Scene change functions
 // *********************************************
@@ -191,22 +189,71 @@ void Scene::UnloadCurrentScene() {
 void Scene::LoadMainMenu()
 {
 	//LOG("Loading Main Menu");
-	// 
+
 	//Engine::GetInstance().audio->PlayMusic("Assets/Audio/Music/MUSICADELMENU.wav");
 
 	Engine::GetInstance().render->camera.x = 0;
 	Engine::GetInstance().render->camera.y = 0;
 
+	mainMenuBackground = Engine::GetInstance().textures->Load("Assets/Textures/GUI/MainMenuBG.jpg");
+
 	// Instantiate a UIButton in the Scene
-	SDL_Rect btPos = { 500, 300, 200, 50 };
-	std::dynamic_pointer_cast<UIButton>(Engine::GetInstance().uiManager->CreateUIElement(UIElementType::BUTTON, 1, "MyButton", btPos, this));
+	play_btnTexture = Engine::GetInstance().textures->Load("Assets/Textures/GUI/PlayButton.png");
+	continue_btnTexture = Engine::GetInstance().textures->Load("Assets/Textures/GUI/ContinueButton.png");
+	settings_btnTexture = Engine::GetInstance().textures->Load("Assets/Textures/GUI/SettingsButton.png");
+	credits_btnTexture = Engine::GetInstance().textures->Load("Assets/Textures/GUI/CreditsButton.png");
+	exit_btnTexture = Engine::GetInstance().textures->Load("Assets/Textures/GUI/ExitButton.png");
+
+	std::shared_ptr<UIElement> playButton = Engine::GetInstance().uiManager->CreateUIElement(UIElementType::BUTTON,	1, " ", { 500, 255, 210, 70 }, this);
+	std::shared_ptr<UIElement> continueButton = Engine::GetInstance().uiManager->CreateUIElement(UIElementType::BUTTON, 2, " ", { 500, 330, 210, 70 }, this);
+	std::shared_ptr<UIElement> settingsButton = Engine::GetInstance().uiManager->CreateUIElement(UIElementType::BUTTON, 3, " ", { 500, 405, 210, 70 }, this);
+	std::shared_ptr<UIElement> creditsButton = Engine::GetInstance().uiManager->CreateUIElement(UIElementType::BUTTON, 4, " ", { 500, 480, 210, 70 }, this);
+	std::shared_ptr<UIElement> exitButton = Engine::GetInstance().uiManager->CreateUIElement(UIElementType::BUTTON, 5, " ", { 500, 580, 210, 70 }, this);
+
+	if (HasSaveGame())
+	{
+		continueButton->SetState(UIElementState::NORMAL);
+	}
+	else
+	{
+		continueButton->SetState(UIElementState::DISABLED);
+	}
+
+	playButton->SetTexture(play_btnTexture);
+	continueButton->SetTexture(continue_btnTexture);
+	settingsButton->SetTexture(settings_btnTexture);
+	creditsButton->SetTexture(credits_btnTexture);
+	exitButton->SetTexture(exit_btnTexture);
 }
 
-void Scene::UpdateMainMenu(float dt) {}
+void Scene::UpdateMainMenu(float dt) 
+{
+	int winW, winH;
+	Engine::GetInstance().window->GetWindowSize(winW, winH);
+
+	if (mainMenuBackground != nullptr)
+	{
+		Engine::GetInstance().render->DrawTextureSized(mainMenuBackground, 0, 0, winW, winH);
+	}
+}
 
 void Scene::UnloadMainMenu() 
 {
 	//LOG("Unloading Main Menu");
+	Engine::GetInstance().textures->UnLoad(mainMenuBackground);
+	mainMenuBackground = nullptr;
+	Engine::GetInstance().textures->UnLoad(play_btnTexture);
+	play_btnTexture = nullptr;
+	Engine::GetInstance().textures->UnLoad(continue_btnTexture);
+	continue_btnTexture = nullptr;
+	Engine::GetInstance().textures->UnLoad(settings_btnTexture);
+	settings_btnTexture = nullptr;
+	Engine::GetInstance().textures->UnLoad(credits_btnTexture);
+	credits_btnTexture = nullptr;
+	Engine::GetInstance().textures->UnLoad(exit_btnTexture);
+	exit_btnTexture = nullptr;
+
+	Engine::GetInstance().uiManager->UIElementsList.clear();
 	Engine::GetInstance().uiManager->CleanUp();
 }
 
@@ -359,11 +406,36 @@ void Scene::HandleMainMenuUIEvents(UIElement* uiElement)
 {
 	switch (uiElement->id)
 	{
-	case 1: // Button MyButton
-		LOG("Main Menu: MyButton clicked!");
+	case 1: // Play Button
+		LOG("Main Menu: Play clicked!");
 		ChangeScene(SceneID::LEVEL1);
+		break;
+	case 2: // Continue Button
+		LOG("Main Menu: Continue clicked!");
+		// Load saved game logic
+		break;
+	case 3: // Settings Button
+		LOG("Main Menu: Settings clicked!");
+		// Settings logic
+		break;
+	case 4: // Credits Button
+		LOG("Main Menu: Credits clicked!");
+		// Credits logic
+		break;
+	case 5: // Exit Button
+		LOG("Main Menu: Exit clicked!");
+		Engine::GetInstance().QuitGame();
 		break;
 	default:
 		break;
 	}
+}
+
+bool Scene::HasSaveGame() const
+{
+	//Logica archivo de guardado
+	
+	//....
+
+	return false;
 }

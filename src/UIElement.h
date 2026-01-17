@@ -73,6 +73,11 @@ public:
 		observer->OnUIMouseClickEvent(this);
 	}
 
+	void SetState(UIElementState newState) 
+	{
+		state = newState;
+	}
+
 	virtual bool CleanUp()
 	{
 		return true;
