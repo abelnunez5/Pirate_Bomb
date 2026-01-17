@@ -574,5 +574,9 @@ void Player::Death()
 }
 
 
+bool Player::Destroy() {
+	return true;
+}
+
 
 
