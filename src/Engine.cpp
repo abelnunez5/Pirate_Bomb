@@ -161,10 +161,10 @@ bool Engine::CleanUp() {
 
     //Iterates the module list and calls CleanUp on each module
     bool result = true;
-    for (const auto& module : moduleList) {
-        result = module->CleanUp();
-        if (!result) {
-            break;
+    for (auto it = moduleList.rbegin(); it != moduleList.rend(); ++it) {
+        if ((*it)->CleanUp() == false) {
+            LOG("Module cleanup failed!");
+            result = false;
         }
     }
 

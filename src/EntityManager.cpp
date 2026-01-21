@@ -56,11 +56,12 @@ bool EntityManager::CleanUp()
 {
 	bool ret = true;
 
-	for(const auto entity : entities)
+	for (const auto entity : entities)
 	{
-		if (entity->active == false) continue;
-		ret = entity->Destroy();
+		ret = entity->CleanUp();
 	}
+
+	entities.clear();
 
 	return ret;
 }
@@ -122,6 +123,8 @@ void EntityManager::AddEntity(std::shared_ptr<Entity> entity)
 
 bool EntityManager::Update(float dt)
 {
+	if (!active) return true;
+
 	bool ret = true;
 
 	//List to store entities pending deletion

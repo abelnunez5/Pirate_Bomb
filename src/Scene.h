@@ -58,6 +58,7 @@ private:
 	void UpdateMainMenu(float dt);
 
 	void HandleMainMenuUIEvents(UIElement* uiElement);
+	void HandlePauseMenuUIEvents(UIElement* uiElement);
 
 	// L17 TODO 4: Define specific functions for level1 scene: Load, Unload, Update, PostUpdate
 	void LoadLevel1();
@@ -93,4 +94,19 @@ private:
 	SDL_Texture* exit_btnTexture = nullptr;
 
 	SceneID currentScene = SceneID::MAIN_MENU;
+
+	bool isPaused = false;
+
+	SDL_Texture* pauseMenuBackground = nullptr;
+	SDL_Texture* menu_btnTexture = nullptr;
+
+	void TogglePause();
+	void LoadPauseMenu();
+	void UnloadPauseMenu();
+
+	const int ID_PAUSE_RESUME = 10;
+	const int ID_PAUSE_SETTINGS = 11;
+	const int ID_PAUSE_MENU = 12;
+	const int ID_PAUSE_EXIT = 13;
+
 };

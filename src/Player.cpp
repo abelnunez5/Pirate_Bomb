@@ -289,6 +289,8 @@ void Player::ApplyPhysics() {
 
 void Player::Draw(float dt) {
 
+	if (renderable == false) return;
+
 	anims.Update(dt);
 
 	const SDL_Rect& animFrame = anims.GetCurrentFrame();

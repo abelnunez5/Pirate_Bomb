@@ -70,11 +70,25 @@ bool UIButton::Update(float dt)
 
 	if (texture != nullptr)
 	{
-		Engine::GetInstance().render->DrawTexture(texture, bounds.x, bounds.y, &section);
+		Engine::GetInstance().render->DrawTexture(texture, bounds.x, bounds.y, &section, 0.0f);
 	}
 	else
 	{
-		Engine::GetInstance().render->DrawRectangle(bounds, 255, 0, 255, 255, true, false);
+		switch (state)
+		{
+		case UIElementState::DISABLED:
+			Engine::GetInstance().render->DrawRectangle(bounds, 200, 200, 200, 255, true, false);
+			break;
+		case UIElementState::NORMAL:
+			Engine::GetInstance().render->DrawRectangle(bounds, 0, 0, 255, 255, true, false);
+			break;
+		case UIElementState::FOCUSED:
+			Engine::GetInstance().render->DrawRectangle(bounds, 255, 0, 255, 255, true, false);
+			break;
+		case UIElementState::PRESSED:
+			Engine::GetInstance().render->DrawRectangle(bounds, 0, 255, 0, 255, true, false);
+			break;
+		}
 	}
 
 	Engine::GetInstance().render->DrawText(text.c_str(), bounds.x + 5, bounds.y + 5, bounds.w - 10, bounds.h - 10, { 0,0,0 });	

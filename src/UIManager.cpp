@@ -39,7 +39,18 @@ std::shared_ptr<UIElement> UIManager::CreateUIElement(UIElementType type, int id
 }
 
 bool UIManager::Update(float dt)
-{	
+{
+	std::list<std::shared_ptr<UIElement>> currentElements = UIElementsList;
+
+	for (const auto& uiElement : currentElements)
+	{
+		// Si el elemento está activo y no marcado para borrar
+		if (uiElement != nullptr && !uiElement->pendingToDelete)
+		{
+			uiElement->Update(dt);
+		}
+	}
+
 	//List to store entities pending deletion
 	std::list<std::shared_ptr<UIElement>> pendingDelete;
 
@@ -49,9 +60,6 @@ bool UIManager::Update(float dt)
 		if (uiElement->pendingToDelete)
 		{
 			pendingDelete.push_back(uiElement);
-		}
-		else {
-			uiElement->Update(dt);
 		}
 	}
 
@@ -67,7 +75,9 @@ bool UIManager::Update(float dt)
 
 bool UIManager::CleanUp()
 {
-	for (const auto& uiElement : UIElementsList)
+	std::list<std::shared_ptr<UIElement>> elementsToClean = UIElementsList;
+
+	for (const auto& uiElement : elementsToClean)
 	{
 		uiElement->CleanUp();
 	}

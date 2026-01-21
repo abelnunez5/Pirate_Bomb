@@ -38,6 +38,8 @@ bool Physics::Start()
 // 
 bool Physics::PreUpdate()
 {
+    if (!active) return true;
+
     bool ret = true;
 
     // Step (update) the World
@@ -81,8 +83,6 @@ bool Physics::PreUpdate()
 
 PhysBody* Physics::CreateRectangle(int x, int y, int width, int height, bodyType type, int tag, float friction)
 {
-   
-
         b2BodyDef def = b2DefaultBodyDef();
 
         def.type = ToB2Type(type);
