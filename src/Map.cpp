@@ -528,10 +528,17 @@ void Map::LoadEntities(std::shared_ptr<Player>& player) {
                     live->Start();
 
                 }
-                else if (entityType == "BombItem")    
+                else if (entityType == "Bomb")    
                 {
                     std::shared_ptr<Entity> bombItem = Engine::GetInstance().entityManager->CreateEntity(EntityType::BOMB_ITEM);
                     bombItem->position = Vector2D(x, y);
+
+                    std::string liveName = objectNode.attribute("name").as_string();
+                    if (!liveName.empty()) {
+                        bombItem->name = liveName;
+                    }
+                    bombItem->Awake();
+                    bombItem->Start();
 				}
             }
         }

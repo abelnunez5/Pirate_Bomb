@@ -147,6 +147,7 @@
   <ItemGroup>
     <ClCompile Include="src\Animation.cpp" />
     <ClCompile Include="src\Audio.cpp" />
+    <ClCompile Include="src\bomb_item.cpp" />
     <ClCompile Include="src\Canon.cpp" />
     <ClCompile Include="src\CanonBall.cpp" />
     <ClCompile Include="src\Checkpoint.cpp" />
@@ -175,6 +176,7 @@
   <ItemGroup>
     <ClInclude Include="src\Animation.h" />
     <ClInclude Include="src\Audio.h" />
+    <ClInclude Include="src\bomb_item.h" />
     <ClInclude Include="src\Canon.h" />
     <ClInclude Include="src\CanonBall.h" />
     <ClInclude Include="src\Checkpoint.h" />

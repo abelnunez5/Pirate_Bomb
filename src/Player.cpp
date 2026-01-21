@@ -13,6 +13,7 @@
 #include "Map.h"
 #include "Enemy.h"
 #include "Live_Item.h"
+#include "bomb_item.h"
 
 #include <algorithm>
 #include <cmath>
@@ -218,7 +219,7 @@ void Player::UpdateState(float dt) {
 		currentState = PlayerState::LANDING;
 		anims.SetCurrent("aterrizaje");
 	}
-	else if (currentState == PlayerState::JUMP_RISE && yVel > 0.1f) // <--- CAMBIADO de < a >
+	else if (currentState == PlayerState::JUMP_RISE && yVel > 0.1f)
 	{
 		currentState = PlayerState::JUMP_FALL;
 		anims.SetCurrent("caida");
@@ -375,7 +376,8 @@ void Player::OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB) {
 	PhysBody* other = (physA->ctype == ColliderType::PLAYER) ? physB : physA;
 	int otherTag = (physA->ctype == ColliderType::PLAYER) ? tagB : tagA;
 
-	//Live_Item* heart = (Live_Item*)physB->listener;
+	Live_Item* heart = (Live_Item*)physB->listener;
+	Bomb_Item* bomb = (Bomb_Item*)physB->listener;
 	Entity* enemyEntity = (Entity*)other->listener;
 
 	// Usamos el 'other' en el switch, como antes
@@ -394,28 +396,34 @@ void Player::OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB) {
 		}
 		else if (playerTag == PLAYER_BODY_TAG)
 		{
-			//LOG("Collision PLATFORM with BODY (wall)");
-			// Si chocamos con el cuerpo, es una pared. No hacemos nada a 'onGround'.
+
 		}
 		break;
 	}
 	case ColliderType::LIVE:
 	{
-		// 1. Evitamos que se ejecute dos veces si ya está marcado
-		Live_Item* heart = (Live_Item*)physB->listener;
+		heart = (Live_Item*)physB->listener;
 		if (heart == nullptr || heart->pendingToDelete) break;
 
-		// 2. Lógica de recogida
 		Engine::GetInstance().audio->PlayFx(pickCoinFxId);
 		lives++;
 
-		// 3. Desvincular física para que el Player NO crea que sigue chocando
 		physB->listener = nullptr;
 
-		// 4. Activar animación
 		heart->OnPicked();
 	}
 	break;
+	case ColliderType::BOMB_ITEM:
+		bomb = (Bomb_Item*)physB->listener;
+		if (bomb == nullptr || bomb->pendingToDelete) break;
+
+		Engine::GetInstance().audio->PlayFx(pickCoinFxId);
+		bombs++;
+
+		physB->listener = nullptr;
+	
+		bomb->OnPicked();
+		break;
 
 	case ColliderType::DEATH_ZONE:
 		//LOG("Collision DEATH_ZONE");
