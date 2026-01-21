@@ -107,7 +107,10 @@ bool Player::Update(float dt)
 	}
 	else
 	{
-		DoubleJump();
+		if (bombs > 0)
+		{
+			DoubleJump();
+		}
 	}
 	Teleport();
 	UpdateState(dt);
@@ -196,6 +199,7 @@ bool Player::DoubleJump() {
 		onGround = false;
 		canDoubleJump = false;
 		groundContacts_ = 0;
+		bombs--;
 		return true;
 	}
 	return false;		
