@@ -112,7 +112,6 @@ bool Player::Update(float dt)
 	Teleport();
 	UpdateState(dt);
 	ApplyPhysics();
-	DrawHUD();
 	//Draw(dt);
 	return true;
 }
@@ -350,6 +349,7 @@ void Player::Draw(float dt) {
 		Engine::GetInstance().render->DrawTexture(texture, x - texW / 2, y - texH / 2, &animFrame,1.0f, 0.0, INT_MAX, INT_MAX, SDL_FLIP_HORIZONTAL);
 	}
 	
+	DrawHUD();
 }
 
 bool Player::CleanUp()
@@ -583,6 +583,7 @@ void Player::Death()
 	canDoubleJump = false;
 	lives = 3;
 	bombs = 3;
+	//FALTA PANTALLA DE MUERTE
 }
 
 
