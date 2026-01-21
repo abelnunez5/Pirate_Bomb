@@ -422,7 +422,11 @@ void Player::OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB) {
 		//LOG("Collision CANONBALL");
 		if (!isGodMode)
 		{
-			Death();
+			lives--;
+			if (lives <= 0)
+			{
+				Death();
+			}
 		}
 		break;
 	case ColliderType::ENEMY:
@@ -448,7 +452,11 @@ void Player::OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB) {
 		else
 		{
 			// Si tocamos al enemigo con cualquier otra parte Y el enemigo sigue vivo
-			Death();
+			lives--;
+			if (lives <= 0)
+			{
+				Death();
+			}
 		}
 		break;
 	case ColliderType::UNKNOWN:
@@ -573,6 +581,8 @@ void Player::Death()
 	anims.SetCurrent("idle");
 	onGround = true;
 	canDoubleJump = false;
+	lives = 3;
+	bombs = 3;
 }
 
 

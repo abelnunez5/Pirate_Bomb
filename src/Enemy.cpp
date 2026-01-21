@@ -450,7 +450,7 @@ bool Whale::Update(float dt) {
 	pbody->GetPosition(x, y);
 	position.setX((float)x);
 	position.setY((float)y);
-
+	pathfinding();
 	GetPhysicsValues();
 	updateState(dt);
 	ApplyPhysics();
@@ -459,11 +459,32 @@ bool Whale::Update(float dt) {
 	return true;
 }
 
-void Whale::GetPhysicsValues() {
-	velocity = Engine::GetInstance().physics->GetLinearVelocity(pbody);
+void Whale::pathfinding() {
+	// Obtenemos posiciones del jugador y de la ballena en tiles
+	Vector2D playerPos = Engine::GetInstance().scene->GetPlayerPosition();
+	Vector2D playerTile = Engine::GetInstance().map->WorldToMap((int)playerPos.getX(), (int)playerPos.getY());
+	Vector2D myTile = Engine::GetInstance().map->WorldToMap((int)position.getX(), (int)position.getY());
 
-	// Forzamos Y a 0 para que siempre se mantenga a la misma altura (vuelo horizontal)
-	velocity = { 0, 0 };
+	// Calculamos la distancia Manhattan (suma de diferencia X e Y)
+	int distance = myTile.distanceManhattan(playerTile);
+
+	// Si el jugador entra en el rango (8 casillas), perseguimos
+	if (distance <= (int)detectionRange && currentState == WhaleStates::IDLE) {
+		currentState = WhaleStates::CHASING;
+	}
+	// Si el jugador se aleja más de 12 casillas (rango * 1.5), volvemos a patrullar
+	else if (distance > (int)detectionRange * 1.5f && currentState == WhaleStates::CHASING) {
+		currentState = WhaleStates::IDLE;
+	}
+}
+
+void Whale::GetPhysicsValues() {
+	//velocity = Engine::GetInstance().physics->GetLinearVelocity(pbody);
+
+	//// Forzamos Y a 0 para que siempre se mantenga a la misma altura (vuelo horizontal)
+	//velocity = { 0, 0 };
+	velocity.x = 0;
+	velocity.y = 0;
 }
 
 void Whale::Move() {
@@ -508,6 +529,13 @@ void Whale::ApplyPhysics() {
 
 void Whale::updateState(float dt)
 {
+	Vector2D myTile = Engine::GetInstance().map->WorldToMap((int)position.getX(), (int)position.getY());
+	Vector2D playerPos = Engine::GetInstance().scene->GetPlayerPosition();
+
+	float deltaX, deltaY, pixelDist;
+
+	std::list<Vector2D>& path = Engine::GetInstance().map->pathfinding->pathTiles;
+
 	switch (currentState)
 	{
 	case Whale::WhaleStates::IDLE:
@@ -529,6 +557,64 @@ void Whale::updateState(float dt)
 		break;
 	case Whale::WhaleStates::FINDAÑO:
 		anims.SetCurrent("findaño?");
+		break;
+	case Whale::WhaleStates::CHASING:
+		playerPos = Engine::GetInstance().scene->GetPlayerPosition();
+
+		// 2. Calculamos la distancia real en píxeles para saber si estamos en rango de ataque
+		 deltaX = playerPos.getX() - position.getX();
+		 deltaY = playerPos.getY() - position.getY();
+		 pixelDist = sqrt(deltaX * deltaX + deltaY * deltaY);
+
+		float targetX, targetY;
+
+		// 3. Lógica de "Cierre de distancia": Si está muy cerca, ignora los tiles y va directo al jugador
+		if (pixelDist < 40.0f) { // Ajusta este valor (40px) según el tamaño de tu ballena
+			targetX = playerPos.getX();
+			targetY = playerPos.getY();
+		}
+		else {
+			// Si está lejos, usamos el Pathfinding A* para evitar paredes del mapa
+			myTile = Engine::GetInstance().map->WorldToMap((int)position.getX(), (int)position.getY());
+			Engine::GetInstance().map->pathfinding->ResetPath(myTile);
+			Engine::GetInstance().map->pathfinding->PropagateAStar(ASTAR_HEURISTICS::MANHATTAN);
+			path = Engine::GetInstance().map->pathfinding->pathTiles;
+
+			if (path.size() > 1) {
+				auto it = path.begin();
+				std::advance(it, 1);
+				Vector2D nextPosWorld = Engine::GetInstance().map->MapToWorld((int)it->getX(), (int)it->getY());
+				targetX = nextPosWorld.getX() + 16; // Apuntamos al centro del tile
+				targetY = nextPosWorld.getY() + 16;
+			}
+			else {
+				targetX = playerPos.getX();
+				targetY = playerPos.getY();
+			}
+		}
+
+		if (position.getX() < targetX - 2) {
+			velocity.x = speed;
+			facingRight = true;
+		}
+		else if (position.getX() > targetX + 2) {
+			velocity.x = -speed;
+			facingRight = false;
+		}
+
+		if (position.getY() < targetY - 2) {
+			velocity.y = speed;
+		}
+		else if (position.getY() > targetY + 2) {
+			velocity.y = -speed;
+		}
+
+		if (pixelDist < 40.0f) {
+			anims.SetCurrent("ataque?"); 
+		}
+		else {
+			anims.SetCurrent("idle"); 
+		}
 		break;
 	default:
 		break;

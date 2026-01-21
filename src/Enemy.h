@@ -99,6 +99,8 @@ public:
 
 	bool Update(float dt);
 
+	void pathfinding();
+
 	bool CleanUp();
 
 	void Move();
@@ -115,7 +117,7 @@ public:
 	void OnCollisionEnd(PhysBody* physA, int tagA, PhysBody* physB, int tagB);
 
 public:
-	//Declare Pickle parameters
+	//Declare parameters
 	float speed = 2.0f;
 	SDL_Texture* texture = NULL;
 
@@ -133,12 +135,16 @@ private:
 
 	AnimationSet anims;
 
+	float attackRangePixels = 32.0f;
+	float detectionRange = 4.0f;
+
 	enum class WhaleStates {
 		IDLE,
 		GIRO,
 		DAÑO1,
 		DAÑO2,
 		FINDAÑO,
+		CHASING
 	};
 
 	WhaleStates currentState = WhaleStates::IDLE;
