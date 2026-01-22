@@ -51,10 +51,14 @@ Engine::Engine() {
     // L08: TODO 2: Add Physics module
     AddModule(std::static_pointer_cast<Module>(physics));
     AddModule(std::static_pointer_cast<Module>(map));
-    AddModule(std::static_pointer_cast<Module>(scene));
     AddModule(std::static_pointer_cast<Module>(entityManager));
     // UI Manager on top of the other modules
+
+    AddModule(std::static_pointer_cast<Module>(scene));
+
     AddModule(std::static_pointer_cast<Module>(uiManager));
+
+
 
     // Render last 
     AddModule(std::static_pointer_cast<Module>(render));

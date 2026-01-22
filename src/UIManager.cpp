@@ -1,5 +1,7 @@
 #include "UIManager.h"
 #include "UIButton.h"
+#include "UISlider.h"
+#include "UIToggle.h"
 #include "Engine.h"
 #include "Textures.h"
 #include "Audio.h"
@@ -27,6 +29,12 @@ std::shared_ptr<UIElement> UIManager::CreateUIElement(UIElementType type, int id
 	case UIElementType::BUTTON:
 		uiElement = std::make_shared<UIButton>(id, bounds, text);
 		break;
+	case UIElementType::SLIDER:
+		uiElement = std::make_shared<UISlider>(id, bounds, text);
+		break;
+	case UIElementType::TOGGLE:
+		uiElement = std::make_shared<UIToggle>(id, bounds, text);
+		break;
 	}
 
 	//Set the observer
@@ -48,6 +56,11 @@ bool UIManager::Update(float dt)
 		if (uiElement != nullptr && !uiElement->pendingToDelete)
 		{
 			uiElement->Update(dt);
+
+			if (uiElement->render)
+			{
+				uiElement->Draw(dt);
+			}
 		}
 	}
 

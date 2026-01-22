@@ -13,6 +13,7 @@ public:
 
 	// Called each loop iteration
 	bool Update(float dt);
+	bool Draw(float dt) override;
 
 	bool CleanUp() override;
 
@@ -21,5 +22,3 @@ private:
 	bool canClick = true;
 	bool drawBasic = false;
 };
-
-#pragma once

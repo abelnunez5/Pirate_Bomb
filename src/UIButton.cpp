@@ -1,6 +1,7 @@
 #include "UIButton.h"
 #include "Render.h"
 #include "Engine.h"
+#include "Textures.h"
 #include "Audio.h"
 
 UIButton::UIButton(int id, SDL_Rect bounds, const char* text) : UIElement(UIElementType::BUTTON, id)
@@ -42,34 +43,42 @@ bool UIButton::Update(float dt)
 		}
 	}
 
-	int frameHeight = 70;
-	section.x = 0;
-	section.w = bounds.w;
-	section.h = frameHeight;
+	return false;
+}
 
-	//L16: TODO 4: Draw the button according the GuiControl State
-	switch (state)
-	{
-	case UIElementState::DISABLED:
-		section.y = 0;
-		break;
-	case UIElementState::NORMAL:
-		section.y = frameHeight;
-		break;
-	case UIElementState::FOCUSED:
-		section.y = frameHeight * 2;
-		break;
-	case UIElementState::PRESSED:
-	case UIElementState::SELECTED:
-		section.y = frameHeight * 3;
-		break;
-	default:
-		section.y = frameHeight;
-		break;
-	}
-
+bool UIButton::Draw(float dt)
+{
 	if (texture != nullptr)
 	{
+		int texW, texH;
+		Engine::GetInstance().textures->GetSize(texture, texW, texH);
+
+		int frameHeight = texH / 4;
+
+		section.x = 0;
+		section.w = texW;
+		section.h = frameHeight;
+
+		switch (state)
+		{
+		case UIElementState::DISABLED:
+			section.y = 0;
+			break;
+		case UIElementState::NORMAL:
+			section.y = frameHeight;
+			break;
+		case UIElementState::FOCUSED:
+			section.y = frameHeight * 2;
+			break;
+		case UIElementState::PRESSED:
+		case UIElementState::SELECTED:
+			section.y = frameHeight * 3;
+			break;
+		default:
+			section.y = frameHeight;
+			break;
+		}
+
 		Engine::GetInstance().render->DrawTexture(texture, bounds.x, bounds.y, &section, 0.0f);
 	}
 	else
@@ -91,9 +100,7 @@ bool UIButton::Update(float dt)
 		}
 	}
 
-	Engine::GetInstance().render->DrawText(text.c_str(), bounds.x + 5, bounds.y + 5, bounds.w - 10, bounds.h - 10, { 0,0,0 });	
-
-	return false;
+	return true;
 }
 
 bool UIButton::CleanUp()

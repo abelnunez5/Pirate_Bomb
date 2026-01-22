@@ -48,8 +48,15 @@ public:
 		texture = NULL;
 	}
 
+	bool render = true;
+
 	// Called each loop iteration
 	virtual bool Update(float dt)
+	{
+		return true;
+	}
+
+	virtual bool Draw(float dt)
 	{
 		return true;
 	}

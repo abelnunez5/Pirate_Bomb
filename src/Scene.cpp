@@ -36,9 +36,7 @@ bool Scene::Awake()
 
 // Called before the first frame
 bool Scene::Start()
-{
-	debugMenuTexture = Engine::GetInstance().textures->Load("Assets/Textures/DebugMenu.png");
-
+{	
 	if (debugMenuTexture) 
 	{
 		Engine::GetInstance().textures->GetSize(debugMenuTexture, debugMenuW, debugMenuH);
@@ -56,6 +54,7 @@ bool Scene::PreUpdate()
 	{
 		UnloadCurrentScene();
 		LoadScene(sceneToLoad);
+		currentScene = sceneToLoad;
 		moveToNewScene = false;
 	}
 
@@ -65,6 +64,8 @@ bool Scene::PreUpdate()
 // Called each loop iteration
 bool Scene::Update(float dt)
 {	
+	float gameDt = isPaused ? 0.0f : dt;
+
 	switch (currentScene)
 	{
 	case SceneID::INTRO_SCREEN:
@@ -73,26 +74,46 @@ bool Scene::Update(float dt)
 		UpdateMainMenu(dt);
 		break;
 	case SceneID::LEVEL1:
-		UpdateLevel1(dt);
+		UpdateLevel1(gameDt);
 		break;
 	case SceneID::LEVEL2:
-		UpdateLevel2(dt);
+		UpdateLevel2(gameDt);
 		break;
 	}
 
-	if (isPaused && pauseMenuBackground != nullptr)
+	if (currentScene != SceneID::MAIN_MENU && settingsSource == SettingsSource::NONE)
 	{
-		int winW, winH, texW, texH;
-		Engine::GetInstance().window->GetWindowSize(winW, winH);
-		Engine::GetInstance().textures->GetSize(pauseMenuBackground, texW, texH);
+		if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_ESCAPE) == KEY_DOWN)
+		{
+			TogglePause();
+		}
+	}
 
-		int x = (winW - texW) / 2;
-		int y = (winH - texH) / 2;
+	if (settingsSource != SettingsSource::NONE)
+	{
+		if (!settingsBackground) settingsBackground = Engine::GetInstance().textures->Load("Assets/Textures/GUI/SettingsMenuBase.png");
 
-		int camX = -Engine::GetInstance().render->camera.x;
-		int camY = -Engine::GetInstance().render->camera.y;
+		if (settingsBackground)
+		{
+			int w, h, winW, winH;
+			Engine::GetInstance().textures->GetSize(settingsBackground, w, h);
+			Engine::GetInstance().window->GetWindowSize(winW, winH);
 
-		Engine::GetInstance().render->DrawTexture(pauseMenuBackground, x + camX, y + camY, nullptr);
+			Engine::GetInstance().render->DrawTexture(settingsBackground, (winW / 2) - (w / 2), (winH / 2) - (h / 2), nullptr, 0.0f);
+		}
+	}
+	if (isPaused && !showSettings)
+	{
+		if (!pauseMenuBackground)
+			pauseMenuBackground = Engine::GetInstance().textures->Load("Assets/Textures/GUI/PauseMenuBase.png");
+
+		if (pauseMenuBackground)
+		{
+			int w, h, winW, winH;
+			Engine::GetInstance().textures->GetSize(pauseMenuBackground, w, h);
+			Engine::GetInstance().window->GetWindowSize(winW, winH);
+			Engine::GetInstance().render->DrawTexture(pauseMenuBackground, (winW / 2) - (w / 2), (winH / 2) - (h / 2), nullptr, 0.0f);
+		}
 	}
 
 	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_H) == KEY_DOWN)
@@ -144,6 +165,10 @@ bool Scene::CleanUp()
 	UnloadCurrentScene();
 	Engine::GetInstance().textures->UnLoad(debugMenuTexture);
 
+	if (mainMenuBackground) Engine::GetInstance().textures->UnLoad(mainMenuBackground);
+	if (pauseMenuBackground) Engine::GetInstance().textures->UnLoad(pauseMenuBackground);
+	if (settingsBackground) Engine::GetInstance().textures->UnLoad(settingsBackground);
+
 	return true;
 }
 
@@ -159,8 +184,6 @@ void Scene::ChangeScene(SceneID newScene)
 
 void Scene::LoadScene(SceneID newScene)
 {
-	currentScene = newScene;
-
 	switch (newScene)
 	{
 	case SceneID::INTRO_SCREEN:
@@ -177,10 +200,11 @@ void Scene::LoadScene(SceneID newScene)
 	default:
 		break;
 	}
-	currentScene = newScene;
 }
 
-void Scene::UnloadCurrentScene() {
+void Scene::UnloadCurrentScene() 
+{
+	if (settingsSource != SettingsSource::NONE) UnloadSettingsUI();
 
 	switch (currentScene)
 	{
@@ -199,8 +223,190 @@ void Scene::UnloadCurrentScene() {
 }
 
 // *********************************************
-// MAIN MENU functions
+// UI Loaders / Unloaders
 // *********************************************
+
+void Scene::LoadMainMenuUI()
+{
+	if (!play_btnTexture) play_btnTexture = Engine::GetInstance().textures->Load("Assets/Textures/GUI/PlayButton.png");
+	if (!continue_btnTexture) continue_btnTexture = Engine::GetInstance().textures->Load("Assets/Textures/GUI/ContinueButton.png");
+	if (!settings_btnTexture) settings_btnTexture = Engine::GetInstance().textures->Load("Assets/Textures/GUI/SettingsButton.png");
+	if (!credits_btnTexture) credits_btnTexture = Engine::GetInstance().textures->Load("Assets/Textures/GUI/CreditsButton.png");
+	if (!exit_btnTexture) exit_btnTexture = Engine::GetInstance().textures->Load("Assets/Textures/GUI/ExitButton.png");
+
+	int w, h;
+	Engine::GetInstance().window->GetWindowSize(w, h);
+	int centerX = w / 2 - 105;
+
+	auto btnPlay = Engine::GetInstance().uiManager->CreateUIElement(UIElementType::BUTTON, ID_PLAY, " ", { centerX, 255, 210, 70 }, this);
+	btnPlay->SetTexture(play_btnTexture);
+
+	auto btnCont = Engine::GetInstance().uiManager->CreateUIElement(UIElementType::BUTTON, ID_CONTINUE, " ", { centerX, 330, 210, 70 }, this);
+	btnCont->SetTexture(continue_btnTexture);
+
+	auto btnSet = Engine::GetInstance().uiManager->CreateUIElement(UIElementType::BUTTON, ID_SETTINGS_MAIN, " ", { centerX, 405, 210, 70 }, this);
+	btnSet->SetTexture(settings_btnTexture);
+
+	auto btnCred = Engine::GetInstance().uiManager->CreateUIElement(UIElementType::BUTTON, ID_CREDITS, " ", { centerX, 480, 210, 70 }, this);
+	btnCred->SetTexture(credits_btnTexture);
+
+	auto btnExit = Engine::GetInstance().uiManager->CreateUIElement(UIElementType::BUTTON, ID_EXIT, " ", { centerX, 580, 210, 70 }, this);
+	btnExit->SetTexture(exit_btnTexture);
+
+	if (HasSaveGame())
+	{
+		btnCont->SetState(UIElementState::NORMAL);
+	}
+	else
+	{
+		btnCont->SetState(UIElementState::DISABLED);
+	}
+}
+
+void Scene::UnloadMainMenuUI()
+{	
+	for (auto& ui : Engine::GetInstance().uiManager->UIElementsList) {
+		ui->pendingToDelete = true;
+	}
+
+	if (play_btnTexture) { Engine::GetInstance().textures->UnLoad(play_btnTexture); play_btnTexture = nullptr; }
+	if (continue_btnTexture) { Engine::GetInstance().textures->UnLoad(continue_btnTexture); continue_btnTexture = nullptr; }
+	if (settings_btnTexture) { Engine::GetInstance().textures->UnLoad(settings_btnTexture); settings_btnTexture = nullptr; }
+	if (credits_btnTexture) { Engine::GetInstance().textures->UnLoad(credits_btnTexture); credits_btnTexture = nullptr; }
+	if (exit_btnTexture) { Engine::GetInstance().textures->UnLoad(exit_btnTexture); exit_btnTexture = nullptr; }
+}
+
+void Scene::LoadPauseMenuUI()
+{
+	if (!continue_btnTexture) continue_btnTexture = Engine::GetInstance().textures->Load("Assets/Textures/GUI/ContinueButton.png");
+	if (!settings_btnTexture) settings_btnTexture = Engine::GetInstance().textures->Load("Assets/Textures/GUI/SettingsButton.png");
+	if (!menu_btnTexture) menu_btnTexture = Engine::GetInstance().textures->Load("Assets/Textures/GUI/MainMenuButton.png");
+	if (!exit_btnTexture) exit_btnTexture = Engine::GetInstance().textures->Load("Assets/Textures/GUI/ExitButton.png");
+
+	int w, h;
+	Engine::GetInstance().window->GetWindowSize(w, h);
+	int centerX = w / 2 - 100;
+	int centerY = h / 2 - 150;
+
+	// Botones menú pausa
+	auto btnRes = Engine::GetInstance().uiManager->CreateUIElement(UIElementType::BUTTON, ID_PAUSE_RESUME, " ", { centerX, centerY, 200, 50 }, this);
+	btnRes->SetTexture(continue_btnTexture);
+
+	auto btnSet = Engine::GetInstance().uiManager->CreateUIElement(UIElementType::BUTTON, ID_PAUSE_SETTINGS, " ", { centerX, centerY + 75, 200, 50 }, this);
+	btnSet->SetTexture(settings_btnTexture);
+
+	auto btnMenu = Engine::GetInstance().uiManager->CreateUIElement(UIElementType::BUTTON, ID_PAUSE_MENU, " ", { centerX, centerY + 150, 200, 50 }, this);
+	btnMenu->SetTexture(menu_btnTexture);
+
+	auto btnExit = Engine::GetInstance().uiManager->CreateUIElement(UIElementType::BUTTON, ID_PAUSE_EXIT, " ", { centerX, centerY + 225, 200, 50 }, this);
+	btnExit->SetTexture(exit_btnTexture);
+}
+
+void Scene::UnloadPauseMenuUI()
+{
+	for (auto& ui : Engine::GetInstance().uiManager->UIElementsList) {
+		ui->pendingToDelete = true;
+	}
+
+	if (continue_btnTexture) { Engine::GetInstance().textures->UnLoad(continue_btnTexture); continue_btnTexture = nullptr; }
+	if (settings_btnTexture) { Engine::GetInstance().textures->UnLoad(settings_btnTexture); settings_btnTexture = nullptr; }
+	if (menu_btnTexture) { Engine::GetInstance().textures->UnLoad(menu_btnTexture); menu_btnTexture = nullptr; }
+	if (exit_btnTexture) { Engine::GetInstance().textures->UnLoad(exit_btnTexture); exit_btnTexture = nullptr; }
+}
+
+void Scene::LoadSettingsUI()
+{
+	if (!texCloseBtn) texCloseBtn = Engine::GetInstance().textures->Load("Assets/Textures/GUI/SettingsExitButton.png");
+	if (!texMusicSliderKnob) texMusicSliderKnob = Engine::GetInstance().textures->Load("Assets/Textures/GUI/MusicSliderButton.png");
+	if (!texFXSliderKnob) texFXSliderKnob = Engine::GetInstance().textures->Load("Assets/Textures/GUI/FXSliderButton.png");
+	if (!texToggle) texToggle = Engine::GetInstance().textures->Load("Assets/Textures/GUI/FSButton.png");
+
+	int winW, winH;
+	Engine::GetInstance().window->GetWindowSize(winW, winH);
+	int bgW = 430, bgH = 430;
+	if (settingsBackground) Engine::GetInstance().textures->GetSize(settingsBackground, bgW, bgH);
+
+	int x = (winW / 2) - (bgW / 2);
+	int y = (winH / 2) - (bgH / 2);
+
+	int cw = 56, ch = 60;
+	if (texCloseBtn) {
+		Engine::GetInstance().textures->GetSize(texCloseBtn, cw, ch);
+		ch /= 4;
+	}
+	btnSettingsClose = Engine::GetInstance().uiManager->CreateUIElement(UIElementType::BUTTON, ID_SETTINGS_CLOSE, "", { x + bgW - (cw/2) - 15, y - (ch / 2) + 15, cw, ch}, this);
+	btnSettingsClose->SetTexture(texCloseBtn);
+
+	sliderMusic = Engine::GetInstance().uiManager->CreateUIElement(UIElementType::SLIDER, ID_SETTINGS_MUSIC, "Music", { x + 75, y + 100, 250, 30 }, this);
+	sliderMusic->SetTexture(texMusicSliderKnob);
+
+	sliderFx = Engine::GetInstance().uiManager->CreateUIElement(UIElementType::SLIDER, ID_SETTINGS_FX, "FX", { x + 75, y + 223, 250, 30 }, this);
+	sliderFx->SetTexture(texFXSliderKnob);
+
+	int tw = 60, th = 30;
+	if (texToggle) {
+		Engine::GetInstance().textures->GetSize(texToggle, tw, th);
+		tw /= 2;
+	}
+	toggleFullscreen = Engine::GetInstance().uiManager->CreateUIElement(UIElementType::TOGGLE, ID_SETTINGS_FULLSCREEN, "Fullscreen", { x + 265, y + 307, tw, th }, this);
+	toggleFullscreen->SetTexture(texToggle);
+}
+
+void Scene::UnloadSettingsUI()
+{
+	for (auto& ui : Engine::GetInstance().uiManager->UIElementsList) {
+		ui->pendingToDelete = true;
+	}
+
+	btnSettingsClose = nullptr;
+	sliderMusic = nullptr;
+	sliderFx = nullptr;
+	toggleFullscreen = nullptr;
+}
+
+// *********************************************
+// Scene Logic (Main Menu & Levels)
+// *********************************************
+
+void Scene::TogglePause()
+{
+	isPaused = !isPaused;
+
+	if (isPaused)
+	{
+		LOG("Game Paused");
+
+		LoadPauseMenuUI();
+
+		if (player != nullptr) {
+			player->renderable = false;
+		}
+
+		Engine::GetInstance().entityManager->active = false;
+		Engine::GetInstance().physics->active = false;
+	}
+	else
+	{
+		LOG("Game Resumed");
+
+		UnloadPauseMenuUI();
+
+		if (settingsSource != SettingsSource::NONE)
+		{
+			UnloadSettingsUI();
+			settingsSource = SettingsSource::NONE;
+		}
+
+		if (player != nullptr) {
+			player->renderable = true;
+		}
+
+		Engine::GetInstance().entityManager->active = true;
+		Engine::GetInstance().physics->active = true;
+	}
+}
+
+// --- MAIN MENU ---
 
 void Scene::LoadMainMenu()
 {
@@ -208,74 +414,30 @@ void Scene::LoadMainMenu()
 
 	Engine::GetInstance().audio->PlayMusic("Assets/Audio/Music/MainMenuMusic.wav");
 
-	Engine::GetInstance().render->camera.x = 0;
-	Engine::GetInstance().render->camera.y = 0;
-
 	mainMenuBackground = Engine::GetInstance().textures->Load("Assets/Textures/GUI/MainMenuBG.jpg");
 
-	// Instantiate a UIButton in the Scene
-	play_btnTexture = Engine::GetInstance().textures->Load("Assets/Textures/GUI/PlayButton.png");
-	continue_btnTexture = Engine::GetInstance().textures->Load("Assets/Textures/GUI/ContinueButton.png");
-	settings_btnTexture = Engine::GetInstance().textures->Load("Assets/Textures/GUI/SettingsButton.png");
-	credits_btnTexture = Engine::GetInstance().textures->Load("Assets/Textures/GUI/CreditsButton.png");
-	exit_btnTexture = Engine::GetInstance().textures->Load("Assets/Textures/GUI/ExitButton.png");
-
-	std::shared_ptr<UIElement> playButton = Engine::GetInstance().uiManager->CreateUIElement(UIElementType::BUTTON,	1, " ", { 500, 255, 210, 70 }, this);
-	std::shared_ptr<UIElement> continueButton = Engine::GetInstance().uiManager->CreateUIElement(UIElementType::BUTTON, 2, " ", { 500, 330, 210, 70 }, this);
-	std::shared_ptr<UIElement> settingsButton = Engine::GetInstance().uiManager->CreateUIElement(UIElementType::BUTTON, 3, " ", { 500, 405, 210, 70 }, this);
-	std::shared_ptr<UIElement> creditsButton = Engine::GetInstance().uiManager->CreateUIElement(UIElementType::BUTTON, 4, " ", { 500, 480, 210, 70 }, this);
-	std::shared_ptr<UIElement> exitButton = Engine::GetInstance().uiManager->CreateUIElement(UIElementType::BUTTON, 5, " ", { 500, 580, 210, 70 }, this);
-
-	if (HasSaveGame())
-	{
-		continueButton->SetState(UIElementState::NORMAL);
-	}
-	else
-	{
-		continueButton->SetState(UIElementState::DISABLED);
-	}
-
-	playButton->SetTexture(play_btnTexture);
-	continueButton->SetTexture(continue_btnTexture);
-	settingsButton->SetTexture(settings_btnTexture);
-	creditsButton->SetTexture(credits_btnTexture);
-	exitButton->SetTexture(exit_btnTexture);
+	LoadMainMenuUI();
 }
 
-void Scene::UpdateMainMenu(float dt) 
-{
-	int winW, winH;
-	Engine::GetInstance().window->GetWindowSize(winW, winH);
-
-	if (mainMenuBackground != nullptr)
-	{
-		Engine::GetInstance().render->DrawTextureSized(mainMenuBackground, 0, 0, winW, winH);
-	}
-}
-
-void Scene::UnloadMainMenu() 
+void Scene::UnloadMainMenu()
 {
 	//LOG("Unloading Main Menu");
 	Engine::GetInstance().textures->UnLoad(mainMenuBackground);
 	mainMenuBackground = nullptr;
-	Engine::GetInstance().textures->UnLoad(play_btnTexture);
-	play_btnTexture = nullptr;
-	Engine::GetInstance().textures->UnLoad(continue_btnTexture);
-	continue_btnTexture = nullptr;
-	Engine::GetInstance().textures->UnLoad(settings_btnTexture);
-	settings_btnTexture = nullptr;
-	Engine::GetInstance().textures->UnLoad(credits_btnTexture);
-	credits_btnTexture = nullptr;
-	Engine::GetInstance().textures->UnLoad(exit_btnTexture);
-	exit_btnTexture = nullptr;
-
-	Engine::GetInstance().uiManager->UIElementsList.clear();
-	Engine::GetInstance().uiManager->CleanUp();
+	UnloadMainMenuUI();
 }
 
-// *********************************************
-// Level 1 functions
-// *********************************************
+void Scene::UpdateMainMenu(float dt) 
+{
+	if (mainMenuBackground)
+	{
+		int w, h;
+		Engine::GetInstance().window->GetWindowSize(w, h);
+		Engine::GetInstance().render->DrawTextureSized(mainMenuBackground, 0, 0, w, h);
+	}
+}
+
+// --- LEVEL 1 ---
 
 void Scene::LoadLevel1() {
 
@@ -295,10 +457,10 @@ void Scene::LoadLevel1() {
 
 void Scene::UpdateLevel1(float dt) {
 
-	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_ESCAPE) == KEY_DOWN)
+	/*if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_ESCAPE) == KEY_DOWN && !showSettings)
 	{
 		TogglePause();
-	}
+	}*/
 
 	if (isPaused) return;
 
@@ -355,9 +517,7 @@ void Scene::UnloadLevel1() {
 	player = nullptr;
 }
 
-// *********************************************
-// Level 2 functions
-// *********************************************
+// --- LEVEL 2 ---
 
 void Scene::LoadLevel2() {
 
@@ -378,10 +538,10 @@ void Scene::LoadLevel2() {
 
 void Scene::UpdateLevel2(float dt) {
 
-	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_ESCAPE) == KEY_DOWN)
+	/*if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_ESCAPE) == KEY_DOWN)
 	{
 		TogglePause();
-	}
+	}*/
 
 	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_1) == KEY_DOWN)
 	{
@@ -400,115 +560,111 @@ void Scene::UnloadLevel2() {
 }
 
 // *********************************************
-// Pause Menu functions
+// UI Event Handlers
 // *********************************************
 
-void Scene::TogglePause()
+bool Scene::OnUIMouseClickEvent(UIElement* uiElement)
 {
-	isPaused = !isPaused;
-	if (isPaused)
+	if (settingsSource != SettingsSource::NONE)
 	{
-		LOG("Game Paused");
-
-		LoadPauseMenu();
-
-		if (player != nullptr) {
-			player->renderable = false;
-		}
-
-		Engine::GetInstance().entityManager->active = false;
-		Engine::GetInstance().physics->active = false;
+		HandleSettingsUIEvents(uiElement);
 	}
-	else
+	else if (isPaused)
 	{
-		LOG("Game Resumed");
-
-		UnloadPauseMenu();
-
-		if (player != nullptr) {
-			player->renderable = true;
-		}
-
-		Engine::GetInstance().entityManager->active = true;
-		Engine::GetInstance().physics->active = true;
+		HandlePauseMenuUIEvents(uiElement);
 	}
+	else if (currentScene == SceneID::MAIN_MENU)
+	{
+		HandleMainMenuUIEvents(uiElement);
+	}
+
+	return true;
 }
 
-void Scene::LoadPauseMenu()
+void Scene::HandleMainMenuUIEvents(UIElement* uiElement)
 {
-	pauseMenuBackground = Engine::GetInstance().textures->Load("Assets/Textures/GUI/PauseMenuBase.png");
-
-	continue_btnTexture = Engine::GetInstance().textures->Load("Assets/Textures/GUI/ContinueButton.png");
-	settings_btnTexture = Engine::GetInstance().textures->Load("Assets/Textures/GUI/SettingsButton.png");
-	menu_btnTexture = Engine::GetInstance().textures->Load("Assets/Textures/GUI/MainMenuButton.png");
-	exit_btnTexture = Engine::GetInstance().textures->Load("Assets/Textures/GUI/ExitButton.png");
-
-	int winW, winH;
-	Engine::GetInstance().window->GetWindowSize(winW, winH);
-
-	int bgW = 430;
-	int bgH = 530;
-	int bgX = (winW - bgW) / 2;
-	int bgY = (winH - bgH) / 2;
-
-	int btnW = 210;
-	int btnH = 70;
-	int btnX = (winW - btnW) / 2;
-	int startY = bgY + btnH + 40;
-	int spacing = 75;
-
-	std::shared_ptr<UIElement> resumeButton = Engine::GetInstance().uiManager->CreateUIElement(UIElementType::BUTTON, ID_PAUSE_RESUME, " ", { btnX, startY, btnW, btnH }, this);
-	std::shared_ptr<UIElement> settingsButton = Engine::GetInstance().uiManager->CreateUIElement(UIElementType::BUTTON, ID_PAUSE_SETTINGS, " ", { btnX, startY + spacing, btnW, btnH }, this);
-	std::shared_ptr<UIElement> mainMenuButton = Engine::GetInstance().uiManager->CreateUIElement(UIElementType::BUTTON, ID_PAUSE_MENU, " ", { btnX, startY + spacing * 2, btnW, btnH }, this);
-	std::shared_ptr<UIElement> exitButton = Engine::GetInstance().uiManager->CreateUIElement(UIElementType::BUTTON, ID_PAUSE_EXIT, " ", { btnX, startY + spacing * 3, btnW, btnH }, this);
-
-	resumeButton->SetTexture(continue_btnTexture);
-	settingsButton->SetTexture(settings_btnTexture);
-	mainMenuButton->SetTexture(menu_btnTexture);
-	exitButton->SetTexture(exit_btnTexture);
-}
-
-void Scene::UnloadPauseMenu()
-{
-	Engine::GetInstance().textures->UnLoad(pauseMenuBackground);
-	Engine::GetInstance().textures->UnLoad(continue_btnTexture);
-	Engine::GetInstance().textures->UnLoad(settings_btnTexture);
-	Engine::GetInstance().textures->UnLoad(menu_btnTexture);
-	Engine::GetInstance().textures->UnLoad(exit_btnTexture);
-
-	pauseMenuBackground = nullptr;
-	continue_btnTexture = nullptr;
-	settings_btnTexture = nullptr;
-	menu_btnTexture = nullptr;
-	exit_btnTexture = nullptr;
-
-	Engine::GetInstance().uiManager->UIElementsList.clear();
-	Engine::GetInstance().uiManager->CleanUp();
+	switch (uiElement->id)
+	{
+	case ID_PLAY:
+		//LOG("Main Menu: Play clicked!");
+		ChangeScene(SceneID::LEVEL1);
+		break;
+	case ID_CONTINUE:
+		//LOG("Main Menu: Continue clicked!");
+		// Load saved game logic
+		break;
+	case ID_SETTINGS_MAIN: // Settings Button
+		//LOG("Main Menu: Settings clicked!");
+		UnloadMainMenuUI();
+		settingsSource = SettingsSource::MAIN_MENU;
+		LoadSettingsUI();
+		break;
+	case ID_CREDITS: // Credits Button
+		//LOG("Main Menu: Credits clicked!");
+		// Credits logic
+		break;
+	case ID_EXIT: // Exit Button
+		//LOG("Main Menu: Exit clicked!");
+		//UnloadCurrentScene();
+		Engine::GetInstance().QuitGame();
+		break;
+	default:
+		break;
+	}
 }
 
 void Scene::HandlePauseMenuUIEvents(UIElement* uiElement)
 {
 	switch (uiElement->id)
 	{
-	case 10:
+	case ID_PAUSE_RESUME:
 		TogglePause();
 		break;
 
-	case 11:
-		LOG("Pause: Settings clicked");
+	case ID_PAUSE_SETTINGS:
+		//LOG("Pause: Settings clicked");
+		UnloadPauseMenuUI();
+		settingsSource = SettingsSource::PAUSE_MENU;
+		LoadSettingsUI();
 		break;
 
-	case 12:
+	case ID_PAUSE_MENU:
 		TogglePause();
 		UnloadCurrentScene();
 		ChangeScene(SceneID::MAIN_MENU);
 		break;
 
-	case 13:
+	case ID_PAUSE_EXIT:
 		Engine::GetInstance().QuitGame();
 		break;
 
 	default:
+		break;
+	}
+}
+
+void Scene::HandleSettingsUIEvents(UIElement* uiElement)
+{
+	switch (uiElement->id)
+	{
+	case ID_SETTINGS_CLOSE:
+		UnloadSettingsUI();
+
+		if (settingsSource == SettingsSource::MAIN_MENU)
+		{
+			LoadMainMenuUI();
+		}
+		else if (settingsSource == SettingsSource::PAUSE_MENU)
+		{
+			LoadPauseMenuUI();
+		}
+
+		settingsSource = SettingsSource::NONE;
+		break;
+
+	case ID_SETTINGS_FULLSCREEN:
+		bool isFull = static_cast<UIToggle*>(uiElement)->GetValue();
+		Engine::GetInstance().window->SetFullscreen(isFull);
 		break;
 	}
 }
@@ -524,61 +680,22 @@ Vector2D Scene::GetPlayerPosition() {
 	return Vector2D(0, 0);
 }
 
-bool Scene::OnUIMouseClickEvent(UIElement* uiElement)
-{
-	if (isPaused)
-	{
-		HandlePauseMenuUIEvents(uiElement);
-		return true;
-	}
-
-	switch (currentScene)
-	{
-	case SceneID::INTRO_SCREEN:
-		break;
-	case SceneID::MAIN_MENU:
-		HandleMainMenuUIEvents(uiElement);
-		break;
-	case SceneID::LEVEL1:
-		break;
-	case SceneID::LEVEL2:
-		break;
-	default:
-		break;
-	}
-
-	return true;
-}
-
-void Scene::HandleMainMenuUIEvents(UIElement* uiElement)
-{
-	switch (uiElement->id)
-	{
-	case 1: // Play Button
-		LOG("Main Menu: Play clicked!");
-		ChangeScene(SceneID::LEVEL1);
-		break;
-	case 2: // Continue Button
-		LOG("Main Menu: Continue clicked!");
-		// Load saved game logic
-		break;
-	case 3: // Settings Button
-		LOG("Main Menu: Settings clicked!");
-		// Settings logic
-		break;
-	case 4: // Credits Button
-		LOG("Main Menu: Credits clicked!");
-		// Credits logic
-		break;
-	case 5: // Exit Button
-		LOG("Main Menu: Exit clicked!");
-		UnloadCurrentScene();
-		Engine::GetInstance().QuitGame();
-		break;
-	default:
-		break;
-	}
-}
+//void Scene::SetPreviousUIState(bool enable)
+//{
+//	for (auto& ui : Engine::GetInstance().uiManager->UIElementsList)
+//	{
+//		if (ui->id >= ID_SETTINGS_CLOSE && ui->id <= ID_SETTINGS_FULLSCREEN) continue;
+//
+//		if (enable) 
+//		{
+//			ui->state = UIElementState::NORMAL;
+//		}
+//		else 
+//		{
+//			ui->state = UIElementState::DISABLED;
+//		}
+//	}
+//}
 
 bool Scene::HasSaveGame() const
 {
