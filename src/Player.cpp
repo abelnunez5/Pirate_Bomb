@@ -437,6 +437,8 @@ void Player::OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB) {
 	PhysBody* other = (physA->ctype == ColliderType::PLAYER) ? physB : physA;
 	int otherTag = (physA->ctype == ColliderType::PLAYER) ? tagB : tagA;
 
+	int boss_lives = 3;
+
 	Live_Item* heart = (Live_Item*)physB->listener;
 	Bomb_Item* bomb = (Bomb_Item*)physB->listener;
 	Entity* enemyEntity = (Entity*)other->listener;
@@ -582,7 +584,51 @@ void Player::OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB) {
 	case ColliderType::UNKNOWN:
 		//LOG("Collision UNKNOWN");
 		break;
+	case ColliderType::BOSS:
+		if (enemyEntity != nullptr && enemyEntity->pendingToDelete) return;
 
+		if (playerTag == PLAYER_FEET_TAG && otherTag == ENEMY_HEAD_TAG)
+		{
+			// 1. Convertimos la entidad genérica al tipo específico del Boss para acceder a sus vidas
+			Pickle_boss* boss = (Pickle_boss*)enemyEntity;
+
+			if (boss != nullptr)
+			{
+				// 2. Restamos vida a la variable DE LA CLASE, no a una local
+				boss->lives--;
+
+				// LOG para ver en consola si funciona
+				LOG("Boss Hit! Vidas restantes: %d", boss->lives);
+
+				// 3. Comprobamos si ha muerto
+				if (boss->lives <= 0) {
+					
+					boss->pendingToDelete = true;
+					Engine::GetInstance().scene->ChangeScene(SceneID::VICTORY_SCREEN);
+				}
+			}
+
+			// Rebote del jugador
+			Engine::GetInstance().physics->SetLinearVelocity(pbody, { velocity.x, 0 });
+			Engine::GetInstance().physics->ApplyLinearImpulseToCenter(pbody, 0.0f, -jumpForce * 0.8f, true);
+		}
+		else
+		{
+			// Lógica de daño al jugador (igual que antes)
+			if (isInvulnerable) return;
+
+			lives--;
+			if (lives <= 0) Death();
+			else
+			{
+				isInvulnerable = true;
+				invulnerabilityTimer = maxInvulnerabilityTime;
+				float pushBack = (facingRight) ? -2.0f : 2.0f;
+				Engine::GetInstance().physics->SetLinearVelocity(pbody, { 0, 0 });
+				Engine::GetInstance().physics->ApplyLinearImpulseToCenter(pbody, pushBack, -3.0f, true);
+			}
+		}
+		break;
 	default:
 		break;
 	}
