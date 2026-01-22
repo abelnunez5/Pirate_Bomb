@@ -18,6 +18,7 @@ enum class EntityType
 	JUMP_EXPLOSION,
 	BOMB,
 	EXPLOSION,
+	BOSS,
 	UNKNOWN
 };
 

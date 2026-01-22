@@ -117,6 +117,9 @@ std::shared_ptr<Entity> EntityManager::CreateEntity(EntityType type)
 	case EntityType::EXPLOSION:
 		entity = std::make_shared<Explosion>();
 		break;
+	case EntityType::BOSS:
+		entity = std::make_shared<Pickle_boss>();
+		break;
 	case EntityType::UNKNOWN:
 	default:
 		break;

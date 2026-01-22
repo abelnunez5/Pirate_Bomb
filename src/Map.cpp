@@ -9,6 +9,7 @@
 #include "Checkpoint.h"
 #include "Door.h"
 #include "Window.h"
+#include "Enemy.h"
 
 #include <math.h>
 #include <vector>
@@ -585,6 +586,20 @@ void Map::LoadEntities(std::shared_ptr<Player>& player) {
                     door->Awake();
                     door->Start();
                 }
+                else if (entityType == "Boss")
+                    if (isAlive)
+                    {
+                        std::shared_ptr<Entity> boss = Engine::GetInstance().entityManager->CreateEntity(EntityType::BOSS);
+                        boss->position = Vector2D(x, y);
+
+                        std::string pickleName = objectNode.attribute("name").as_string();
+                        if (!pickleName.empty()) {
+                            boss->name = pickleName;
+                        }
+
+                        boss->Awake();
+                        boss->Start();
+                    }
             }
         }
     }
