@@ -35,55 +35,60 @@ bool Pickle::Start() {
 
 	if (pbody != nullptr) return true;
 
-	// load tsx with animations
-	std::unordered_map<int, std::string> aliases = { {0,"giro"},{8,"idle"},{16,"preparaSalto?"},{17,"saltoPaArriba"},{20,"caida"},{22,"aterrizaje"}, {24, "daño"}, {29,"daño_suelo"}, {32,"llora_suelo"}, {35,"ataque"}, {42,"escupe"}};
+	std::unordered_map<int, std::string> aliases = { {0,"giro"},{8,"idle"},{16,"preparaSalto?"},{17,"saltoPaArriba"},{20,"caida"},{22,"aterrizaje"}, {24, "daño"}, {29,"daño_suelo"}, {32,"llora_suelo"}, {35,"ataque"}, {42,"escupe"} };
 	anims.LoadFromTSX("Assets/Textures/Pirate Bomb/Sprites/3-Enemy-Cucumber/EnemyCucumber_SpriteSheet.tsx", aliases);
 	anims.SetCurrent("idle");
 
 	anims.SetAnimationLoop("giro", false);
-
 	anims.SetAnimationLoop("preparaSalto?", false);
-
 	anims.SetAnimationLoop("saltoPaArriba", false);
-
 	anims.SetAnimationLoop("aterrizaje", false);
-
 	anims.SetAnimationLoop("daño", false);
-
 	anims.SetAnimationLoop("daño_suelo", false);
-
 	anims.SetAnimationLoop("llora_suelo", false);
-
 	anims.SetAnimationLoop("ataque", false);
-
 	anims.SetAnimationLoop("escupe", false);
 
 	currentState = PickleState::IDLE;
-	
+
 	texture = Engine::GetInstance().textures->Load("Assets/Textures/Pirate Bomb/Sprites/3-Enemy-Cucumber/EnemyCucumber_SpriteSheet.png");
 
 	texW = 64;
 	texH = 68;
-	pbody = Engine::GetInstance().physics->CreateRectangle((int)position.getX(), (int)position.getY()+2, 36, 54, bodyType::DYNAMIC, 1, 0.0f);
+	pbody = Engine::GetInstance().physics->CreateRectangle((int)position.getX(), (int)position.getY() + 2, 36, 54, bodyType::DYNAMIC, 1, 0.0f);
 	pbody->SetFixedRotation(true);
 	pbody->listener = this;
 	pbody->ctype = ColliderType::ENEMY;
 
 	int headSensorW = 36;
-	int headSensorH = 15; // Altura de la hitbox de la cabeza
-
+	int headSensorH = 15;
 	int headOffsetY = -20 - (headSensorH / 2);
 
 	Engine::GetInstance().physics->AddSensorFixture(
 		pbody,
 		headSensorW,
 		headSensorH,
-		0,              
-		headOffsetY,         
+		0,
+		headOffsetY,
 		ENEMY_HEAD_TAG
 	);
 
 	onGround = true;
+
+	if (pbody != nullptr) {
+		int shapeCount = b2Body_GetShapeCount(pbody->body);
+		std::vector<b2ShapeId> shapeIds(shapeCount);
+		b2Body_GetShapes(pbody->body, shapeIds.data(), shapeCount);
+
+		b2Filter filter = b2DefaultFilter();
+		filter.categoryBits = 0x0008;
+		filter.maskBits = 0x0001 | 0x0002 | 0x0008;
+
+		for (int i = 0; i < shapeCount; i++) {
+			b2Shape_SetFilter(shapeIds[i], filter);
+		}
+	}
+	// ------------------------------------------------------
 
 	return true;
 }
@@ -422,24 +427,16 @@ bool Whale::Start() {
 
 	if (pbody != nullptr) return true;
 
-	// load tsx with animations
 	std::unordered_map<int, std::string> aliases = { {0,"giro"},{13,"idle"},{31,"ataque?"},{44,"daño1"},{48,"daño2"},{51,"findaño?"} };
-
 	anims.LoadFromTSX("Assets/Textures/Pirate Bomb/Sprites/6-Enemy-Whale/EnemyWhale_SpriteSheet.tsx", aliases);
 	anims.SetCurrent("idle");
-
 	anims.SetAnimationLoop("giro", false);
-
 	anims.SetAnimationLoop("daño1", false);
-
 	anims.SetAnimationLoop("daño2", false);
-
 	anims.SetAnimationLoop("findaño?", false);
 
 	currentState = WhaleStates::IDLE;
-
 	texture = Engine::GetInstance().textures->Load("Assets/Textures/Pirate Bomb/Sprites/6-Enemy-Whale/EnemyWhale_SpriteSheet.png");
-	
 
 	texW = 64;
 	texH = 40;
@@ -449,8 +446,7 @@ bool Whale::Start() {
 	pbody->ctype = ColliderType::ENEMY;
 
 	int headSensorW = 45;
-	int headSensorH = 7; // Altura de la hitbox de la cabeza
-
+	int headSensorH = 7;
 	int headOffsetY = -10 - (headSensorH / 2);
 
 	Engine::GetInstance().physics->AddSensorFixture(
@@ -461,6 +457,23 @@ bool Whale::Start() {
 		headOffsetY,
 		ENEMY_HEAD_TAG
 	);
+
+	if (pbody != nullptr) {
+
+		int shapeCount = b2Body_GetShapeCount(pbody->body);
+
+		std::vector<b2ShapeId> shapeIds(shapeCount);
+		b2Body_GetShapes(pbody->body, shapeIds.data(), shapeCount);
+
+		b2Filter filter = b2DefaultFilter();
+		filter.categoryBits = 0x0008;
+		filter.maskBits = 0x0001 | 0x0002 | 0x0008;
+
+		for (int i = 0; i < shapeCount; i++) {
+			b2Shape_SetFilter(shapeIds[i], filter);
+		}
+	}
+
 
 	return true;
 }
