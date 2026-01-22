@@ -449,7 +449,16 @@ void Player::OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB) {
 
 	case ColliderType::DEATH_ZONE:
 		//LOG("Collision DEATH_ZONE");
-		Death();
+		lives--;
+		if (lives <= 0)
+		{
+			Death();
+		}
+		else
+		{
+			pbody->SetPosition((int)respawnPosition.getX(), (int)respawnPosition.getY());
+			Engine::GetInstance().physics->SetLinearVelocity(pbody, { 0.0f, 0.0f });
+		}
 		break;
 
 	case ColliderType::CANONBALL:
