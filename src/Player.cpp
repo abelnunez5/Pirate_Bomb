@@ -15,6 +15,8 @@
 #include "Live_Item.h"
 #include "bomb_item.h"
 #include "JumpExplosion.h"
+#include "Bomb.h"
+#include "Explosion.h"
 
 #include <algorithm>
 #include <cmath>
@@ -96,20 +98,24 @@ bool Player::Start() {
 	pickCoinFxId = Engine::GetInstance().audio->LoadFx("Assets/Audio/Fx/coin-collision-sound-342335.wav");
 	dieFxId = Engine::GetInstance().audio->LoadFx("Assets/Audio/Fx/Retro Swooosh 02.wav");
 
+	if (pbody != nullptr) {
+		// 1. Averiguamos cuántas formas tiene el cuerpo (cuerpo + pies = 2 normalmente)
+		int shapeCount = b2Body_GetShapeCount(pbody->body);
 
-	//Double Jump Effect
-	std::unordered_map<int, std::string> aliases_doubleJump = { {0,"idle"},{1,"bomb_on"},{11, "explosion"} };
-	anims.LoadFromTSX("Assets/Textures/Pirate Bomb/Sprites/7-Objects/1-BOMB/bomb_item.tsx", aliases_doubleJump);
+		// 2. Preparamos un vector para guardar las IDs
+		std::vector<b2ShapeId> shapeIds(shapeCount);
+		b2Body_GetShapes(pbody->body, shapeIds.data(), shapeCount);
 
-	anims.SetCurrent("idle");
+		// 3. Aplicamos el filtro a TODAS las formas del player
+		b2Filter filter = b2DefaultFilter();
+		filter.categoryBits = 0x0002; // PLAYER (Categoría 2)
+		filter.maskBits = 0xFFFF;     // Choca con todo (menos lo que le filtre a él)
 
-	anims.SetAnimationLoop("idle", true);
+		for (int i = 0; i < shapeCount; i++) {
+			b2Shape_SetFilter(shapeIds[i], filter);
+		}
+	}
 
-	anims.SetAnimationLoop("bomb_on", false);
-
-	anims.SetAnimationLoop("explosion", false);
-
-	SDL_Texture* texture_doubleJump = Engine::GetInstance().textures->Load("Assets/Textures/Pirate Bomb/Sprites/7-Objects/1-BOMB/bomb_item.png");
 	return true;
 }
 
@@ -124,6 +130,7 @@ bool Player::Update(float dt)
 
 	GetPhysicsValues();
 	Move();
+	Bomb_UP();
 	if (Jump())
 	{
 
@@ -193,6 +200,27 @@ void Player::Move() {
 	}
 }
 
+void Player::Bomb_UP()
+{
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_E) == KEY_DOWN && bombs > 0)
+	{
+		int dir = facingRight ? 1 : -1;
+		int px, py;
+		pbody->GetPosition(px, py);
+
+		Vector2D spawnPos((float)px + (0 * dir), (float)py - 10);
+
+		auto bombEntity = Engine::GetInstance().entityManager->CreateEntity(EntityType::BOMB);
+
+		if (bombEntity) {
+			bombEntity->position = spawnPos;
+			bombEntity->Start();
+		}
+
+		bombs--;
+	}
+}
+
 bool Player::Jump() {
 	if (isGodMode) return false;
 
@@ -212,18 +240,17 @@ bool Player::Jump() {
 
 bool Player::DoubleJump() {
 	if (isGodMode) return false;
-	
+
 	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_SPACE) == KEY_DOWN && canDoubleJump == true && onGround == false)
 	{
-
 		Engine::GetInstance().physics->SetLinearVelocity(pbody, { 0,0 });
 		Engine::GetInstance().physics->ApplyLinearImpulseToCenter(pbody, 0.0f, -jumpForce, true);
 
-	
 		int px, py;
 		pbody->GetPosition(px, py);
 
 		Vector2D explosionPos((float)px, (float)py + (texH / 2));
+
 		auto explosion = Engine::GetInstance().entityManager->CreateEntity(EntityType::JUMP_EXPLOSION);
 
 		if (explosion != nullptr) {
@@ -389,8 +416,6 @@ void Player::Draw(float dt) {
 			Engine::GetInstance().render->DrawTexture(texture, x - texW / 2, y - texH / 2, &animFrame, 1.0f, 0.0, INT_MAX, INT_MAX, SDL_FLIP_HORIZONTAL);
 		}
 	}
-
-	DrawHUD();
 }
 
 bool Player::CleanUp()
@@ -455,8 +480,6 @@ void Player::OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB) {
 
 		Engine::GetInstance().audio->PlayFx(pickCoinFxId);
 		bombs++;
-
-		physB->listener = nullptr;
 	
 		bomb->OnPicked();
 		break;
@@ -534,6 +557,26 @@ void Player::OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB) {
 				Engine::GetInstance().physics->SetLinearVelocity(pbody, { 0, 0 });
 				Engine::GetInstance().physics->ApplyLinearImpulseToCenter(pbody, pushBack, -3.0f, true);
 			}
+		}
+		break;
+	case ColliderType::BOMB:
+		break;
+	case ColliderType::EXPLOSION:
+		if (isInvulnerable) return;
+
+		lives--;
+		if (lives <= 0)
+		{
+			Death();
+		}
+		else
+		{
+			isInvulnerable = true;
+			invulnerabilityTimer = maxInvulnerabilityTime;
+
+			float pushBack = (facingRight) ? -2.0f : 2.0f;
+			Engine::GetInstance().physics->SetLinearVelocity(pbody, { 0, 0 });
+			Engine::GetInstance().physics->ApplyLinearImpulseToCenter(pbody, pushBack, -3.0f, true);
 		}
 		break;
 	case ColliderType::UNKNOWN:

@@ -33,7 +33,7 @@ public:
 
 	void updateState(float dt);
 
-	void Draw(float dt);
+	void Draw(float dt) override;
 
 	void pathfinding();
 
@@ -111,7 +111,7 @@ public:
 
 	void updateState(float dt);
 
-	void Draw(float dt);
+	void Draw(float dt) override;
 
 	void OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB);
 	void OnCollisionEnd(PhysBody* physA, int tagA, PhysBody* physB, int tagB);

@@ -13,6 +13,7 @@ public:
     bool Awake();
     bool Start();
     bool Update(float dt);
+    void Draw(float dt) override;
     bool CleanUp();
 	bool Destroy();
     void OnPicked();

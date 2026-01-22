@@ -28,17 +28,13 @@ public:
     {
         anims.Update(dt);
         if (anims.HasCurrentAnimationFinished()) pendingToDelete = true;
-
-        const SDL_Rect& rect = anims.GetCurrentFrame();
-        Engine::GetInstance().render->DrawTexture(texture, (int)position.getX()-86, (int)position.getY()-100, &rect);
-
         return true;
     }
 
-    void Draw(float dt)
+    void Draw(float dt) override
     {
         const SDL_Rect& rect = anims.GetCurrentFrame();
-        Engine::GetInstance().render->DrawTexture(texture, (int)position.getX() - 32, (int)position.getY() - 32, &rect);
+        Engine::GetInstance().render->DrawTexture(texture, (int)position.getX() - 86, (int)position.getY() - 100, &rect);
     }
         
 private:

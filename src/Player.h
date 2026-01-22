@@ -31,6 +31,8 @@ public:
 
 	void Move();
 
+	void Bomb_UP();
+
 	void GetPhysicsValues();
 
 	void Teleport();

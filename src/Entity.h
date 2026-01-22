@@ -45,6 +45,8 @@ public:
 		return true;
 	}
 
+	virtual void Draw(float dt) {}
+
 	virtual bool CleanUp()
 	{
 		return true;

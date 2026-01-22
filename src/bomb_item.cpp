@@ -66,18 +66,25 @@ bool Bomb_Item::Update(float dt)
 
 	anims.Update(dt);
 
-	if (isPicked && anims.HasCurrentAnimationFinished()) {
-		pendingToDelete = true;
-	}
-
-	Engine::GetInstance().render->DrawTexture(texture, x - 88, y - 92, &anims.GetCurrentFrame());
-
 	return true;
+}
+
+void Bomb_Item::Draw(float dt)
+{
+	if (pendingToDelete) return;
+
+	Engine::GetInstance().render->DrawTexture(
+		texture,
+		(int)position.getX() - 88,
+		(int)position.getY() - 92,
+		&anims.GetCurrentFrame()
+	);
 }
 
 void Bomb_Item::OnPicked()
 {
 	isPicked = true;
+	pendingToDelete = true;
 }
 
 bool Bomb_Item::CleanUp()

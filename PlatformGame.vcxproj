@@ -147,7 +147,6 @@
   <ItemGroup>
     <ClCompile Include="src\Animation.cpp" />
     <ClCompile Include="src\Audio.cpp" />
-    <ClCompile Include="src\Bomb.cpp" />
     <ClCompile Include="src\bomb_item.cpp" />
     <ClCompile Include="src\Canon.cpp" />
     <ClCompile Include="src\CanonBall.cpp" />
@@ -190,6 +189,7 @@
     <ClInclude Include="src\Engine.h" />
     <ClInclude Include="src\Entity.h" />
     <ClInclude Include="src\EntityManager.h" />
+    <ClInclude Include="src\Explosion.h" />
     <ClInclude Include="src\Input.h" />
     <ClInclude Include="src\Item.h" />
     <ClInclude Include="src\JumpExplosion.h" />

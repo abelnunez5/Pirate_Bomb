@@ -14,7 +14,7 @@
 #include "JumpExplosion.h"
 #include "Door.h"
 #include "Bomb.h"
-//#include "Explosion.h"
+#include "Explosion.h"
 
 EntityManager::EntityManager() : Module()
 {
@@ -114,9 +114,9 @@ std::shared_ptr<Entity> EntityManager::CreateEntity(EntityType type)
 	case EntityType::BOMB:
 		entity = std::make_shared<Bomb>();
 		break;
-	/*case EntityType::EXPLOSION:
+	case EntityType::EXPLOSION:
 		entity = std::make_shared<Explosion>();
-		break;*/
+		break;
 	case EntityType::UNKNOWN:
 	default:
 		break;
@@ -125,6 +125,17 @@ std::shared_ptr<Entity> EntityManager::CreateEntity(EntityType type)
 	entities.push_back(entity);
 
 	return entity;
+}
+
+void EntityManager::Draw(float dt)
+{
+	for (const auto entity : entities)
+	{
+		if (entity->active && entity->renderable)
+		{
+			entity->Draw(dt);
+		}
+	}
 }
 
 void EntityManager::DestroyEntity(std::shared_ptr<Entity> entity)

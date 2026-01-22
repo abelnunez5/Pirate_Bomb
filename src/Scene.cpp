@@ -161,7 +161,6 @@ bool Scene::PostUpdate()
 	if (player != nullptr && currentScene != SceneID::MAIN_MENU)
 	{
 		float dt = Engine::GetInstance().GetDt();
-		player->Draw(dt);
 	}
 
 	if (showDebugMenu && debugMenuTexture != nullptr)
@@ -172,6 +171,13 @@ bool Scene::PostUpdate()
 		int y = 10;
 
 		Engine::GetInstance().render->DrawTexture(debugMenuTexture, x, y, NULL, 0.0f);
+	}
+
+	Engine::GetInstance().entityManager->Draw(Engine::GetInstance().GetDt());
+
+	if (player != nullptr)
+	{
+		player->DrawHUD();
 	}
 
 	return ret;

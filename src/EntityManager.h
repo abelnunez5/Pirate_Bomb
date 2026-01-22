@@ -22,6 +22,8 @@ public:
 	// Called every frame
 	bool Update(float dt);
 
+	void Draw(float dt);
+
 	// Called before quitting
 	bool CleanUp();
 
