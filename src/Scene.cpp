@@ -657,7 +657,7 @@ void Scene::LoadLevel2() {
 
 	LOG("Loading Level 2");
 
-	Engine::GetInstance().map->Load("Assets/Maps/", "Map.tmx"); // Cambiar mapa luego
+	Engine::GetInstance().map->Load("Assets/Maps/", "Map2.tmx"); // Cambiar mapa luego
 
 	// Música diferente
 	// Engine::GetInstance().audio->PlayMusic("Assets/Audio/Music/otra_cancion.wav");
@@ -670,16 +670,38 @@ void Scene::LoadLevel2() {
 	Engine::GetInstance().map->LoadEntities(player);
 }
 
-void Scene::UpdateLevel2(float dt) {
+void Scene::UpdateLevel2(float dt) 
+{
+	if (isPaused) return;
 
-	/*if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_ESCAPE) == KEY_DOWN)
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_F10) == KEY_DOWN)
 	{
-		TogglePause();
-	}*/
+		player->ToggleGodMode();
+	}
 
 	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_1) == KEY_DOWN)
 	{
 		ChangeScene(SceneID::LEVEL1);
+	}
+
+	if (Engine::GetInstance().input.get()->GetKey(SDL_SCANCODE_F9) == KEY_DOWN)
+	{
+		Engine::GetInstance().render->debugDraw = !Engine::GetInstance().render->debugDraw;
+		Engine::GetInstance().map->pathfinding->DrawPath();
+	}
+
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_F11) == KEY_DOWN)
+	{
+		if (Engine::GetInstance().GetTargetFrameRate() == 30)
+		{
+			Engine::GetInstance().SetTargetFrameRate(60);
+			LOG("Límite de FPS: 60");
+		}
+		else
+		{
+			Engine::GetInstance().SetTargetFrameRate(30);
+			LOG("Límite de FPS: 30");
+		}
 	}
 }
 

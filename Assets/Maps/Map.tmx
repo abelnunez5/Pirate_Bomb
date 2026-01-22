@@ -13,7 +13,7 @@
   <object id="28" name="Player" type="Player" x="96" y="822">
    <point/>
   </object>
-  <object id="30" name="Pickle1" type="Pickle" x="940" y="550">
+  <object id="30" name="Pickle1" type="Pickle" x="905.333" y="548.667">
    <properties>
     <property name="isAlive" type="bool" value="true"/>
    </properties>
@@ -39,7 +39,7 @@
   </object>
   <object id="61" name="Check2" type="Checkpoint" x="1440" y="814.667">
    <properties>
-    <property name="isActive" type="bool" value="true"/>
+    <property name="isActive" type="bool" value="false"/>
    </properties>
    <point/>
   </object>
@@ -55,7 +55,7 @@
   <object id="64" name="CanonL" type="Canon" x="2464" y="546">
    <point/>
   </object>
-  <object id="65" name="Pickle2" type="Pickle" x="559" y="229">
+  <object id="65" name="Pickle2" type="Pickle" x="481.667" y="223.667">
    <properties>
     <property name="isAlive" type="bool" value="true"/>
    </properties>
