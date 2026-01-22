@@ -16,6 +16,8 @@ enum class EntityType
 	BOMB_ITEM,
 	DOOR,
 	JUMP_EXPLOSION,
+	BOMB,
+	EXPLOSION,
 	UNKNOWN
 };
 

@@ -1,37 +1,31 @@
 #pragma once
 #include "Entity.h"
-#include "Physics.h"
 #include "Animation.h"
+#include <box2d/box2d.h>
+#include <SDL3/SDL.h>
+
 
 
 class Bomb : public Entity
 {
 public:
-	Bomb();
-	virtual ~Bomb();
+    Bomb();
+    virtual ~Bomb();
 
-	bool Awake();
-	bool Start();
-	bool Update(float dt);
-	bool CleanUp();
+    bool Awake();
+    bool Start();
+    bool Update(float dt);
+    bool CleanUp();
+    bool Destroy();
+    void OnPicked();
 
-private:
-	int numBomb = 0;
-
-};
-
-
-class Bomb_Item : public Entity
-{
 public:
-	Bomb_Item();
-	virtual ~Bomb_Item();
+    SDL_Texture* texture = nullptr;
+    bool isPicked = false;
+    AnimationSet anims;
+    PhysBody* pbody = nullptr;
 
-	bool Awake();
-	bool Start();
-	bool Update(float dt);
-	bool CleanUp();
-
-private:
-	int numBomb = 0;
+    int texW = 0;
+    int texH = 0;
 };
+
