@@ -109,14 +109,20 @@
       <Filter>Source Files\Game</Filter>
     </ClCompile>
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
     <ClCompile Include="src\bomb_item.cpp">
       <Filter>Source Files\Game</Filter>
 =======
+=======
+>>>>>>> Stashed changes
     <ClCompile Include="src\UIToggle.cpp">
       <Filter>Source Files\Engine</Filter>
     </ClCompile>
     <ClCompile Include="src\UISlider.cpp">
       <Filter>Source Files</Filter>
+<<<<<<< Updated upstream
+>>>>>>> Stashed changes
+=======
 >>>>>>> Stashed changes
     </ClCompile>
   </ItemGroup>
@@ -206,14 +212,20 @@
       <Filter>Source Files\Game</Filter>
     </ClInclude>
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
     <ClInclude Include="src\bomb_item.h">
       <Filter>Source Files\Game</Filter>
     </ClInclude>
 =======
+=======
+>>>>>>> Stashed changes
     <ClInclude Include="src\UIToggle.h">
       <Filter>Source Files\Engine</Filter>
     </ClInclude>
     <ClInclude Include="src\UISlider.h" />
+<<<<<<< Updated upstream
+>>>>>>> Stashed changes
+=======
 >>>>>>> Stashed changes
   </ItemGroup>
   <ItemGroup>
