@@ -98,6 +98,10 @@ private:
 	void HandleSettingsUIEvents(UIElement* uiElement);
 	void HandlePauseMenuUIEvents(UIElement* uiElement);
 
+	void LoadIntro();
+	void UnloadIntro();
+	void UpdateIntro(float dt);
+
 	void LoadMainMenu();
 	void UnloadMainMenu();
 	void UpdateMainMenu(float dt);
@@ -121,12 +125,18 @@ private:
 
 private:
 
+	SDL_Texture* introTexture = nullptr;
+
+	float introCurrentTime = 0.0f;
+	const float introWaitTime = 3.0f;
+	const float introFadeTime = 1.5f;
+
 	//L03: TODO 3b: Declare a Player attribute
 	std::shared_ptr<Player> player;
 
 	bool moveToNewScene = false;
 	SceneID sceneToLoad;
-	SceneID currentScene = SceneID::MAIN_MENU;
+	SceneID currentScene = SceneID::INTRO_SCREEN;
 
 	bool isPaused = false;
 	SettingsSource settingsSource = SettingsSource::NONE;

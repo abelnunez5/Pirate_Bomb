@@ -18,7 +18,10 @@ Scene::Scene() : Module()
 {
 	name = "scene";
 	moveToNewScene = false;
-	sceneToLoad = SceneID::MAIN_MENU;
+
+	currentScene = SceneID::INTRO_SCREEN;
+
+	sceneToLoad = SceneID::INTRO_SCREEN;
 }
 
 // Destructor
@@ -69,6 +72,7 @@ bool Scene::Update(float dt)
 	switch (currentScene)
 	{
 	case SceneID::INTRO_SCREEN:
+		UpdateIntro(dt);
 		break;
 	case SceneID::MAIN_MENU:
 		UpdateMainMenu(dt);
@@ -201,6 +205,7 @@ void Scene::LoadScene(SceneID newScene)
 	switch (newScene)
 	{
 	case SceneID::INTRO_SCREEN:
+		LoadIntro();
 		break;
 	case SceneID::MAIN_MENU:
 		LoadMainMenu();
@@ -225,6 +230,9 @@ void Scene::UnloadCurrentScene()
 
 	switch (currentScene)
 	{
+	case SceneID::INTRO_SCREEN:
+		UnloadIntro();
+		break;
 	case SceneID::MAIN_MENU:
 		UnloadMainMenu();
 		break;
@@ -390,8 +398,62 @@ void Scene::UnloadSettingsUI()
 }
 
 // *********************************************
-// Scene Logic (Main Menu & Levels)
+// Scene Logic (Intro, Main Menu & Levels)
 // *********************************************
+
+// --- INTRO ---
+
+void Scene::LoadIntro()
+{
+	LOG("Loading Intro Scene");
+
+	introTexture = Engine::GetInstance().textures->Load("Assets/Textures/GUI/IntroBG.jpg");
+
+	introCurrentTime = 0.0f;
+}
+
+void Scene::UnloadIntro()
+{
+	LOG("Unloading Intro Scene");
+
+	Engine::GetInstance().textures->UnLoad(introTexture);
+	introTexture = nullptr;
+}
+
+void Scene::UpdateIntro(float dt)
+{
+	float dtSeconds = dt / 1000.0f;
+
+	introCurrentTime += dtSeconds;
+
+	int w, h;
+	Engine::GetInstance().window->GetWindowSize(w, h);
+
+
+	if (introTexture != nullptr)
+	{
+		Engine::GetInstance().render->DrawTextureSized(introTexture, 0, 0, w, h);
+	}
+
+	if (introCurrentTime >= introWaitTime)
+	{
+		float timeInFade = introCurrentTime - introWaitTime;
+		float fadeRatio = timeInFade / introFadeTime;
+
+		float alphaRatio = (fadeRatio > 1.0f) ? 1.0f : fadeRatio;
+
+		Uint8 alpha = (Uint8)(alphaRatio * 255.0f);
+		SDL_Rect screenRect = { 0, 0, w, h };
+		Engine::GetInstance().render->DrawRectangle(screenRect, 0, 0, 0, alpha, true, false);
+
+		if (fadeRatio >= 1.0f)
+		{
+			ChangeScene(SceneID::MAIN_MENU);
+		}
+	}
+}
+
+// --- PAUSE ---
 
 void Scene::TogglePause()
 {
