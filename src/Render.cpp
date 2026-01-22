@@ -365,3 +365,23 @@ bool Render::DrawText(const char* text, int x, int y, int w, int h, SDL_Color co
 
 	return true;
 }
+
+bool Render::IsOnScreen(const SDL_Rect& rect) const
+{	
+	int objLeft = rect.x;
+	int objRight = rect.x + rect.w;
+	int objTop = rect.y;
+	int objBottom = rect.y + rect.h;
+
+	int camLeft = -camera.x;
+	int camRight = -camera.x + camera.w;
+	int camTop = -camera.y;
+	int camBottom = -camera.y + camera.h;
+
+	if (objRight < camLeft || objLeft > camRight || objBottom < camTop || objTop > camBottom)
+	{
+		return false;
+	}
+
+	return true;
+}

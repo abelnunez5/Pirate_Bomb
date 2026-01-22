@@ -89,6 +89,9 @@ bool Scene::Update(float dt)
 	case SceneID::DEATH_SCREEN:
 		UpdateDeathScreen(dt);
 		break;
+	case SceneID::VICTORY_SCREEN:
+		UpdateVictoryScreen(dt);
+		break;
 	}
 
 	if (currentScene != SceneID::MAIN_MENU && settingsSource == SettingsSource::NONE)
@@ -239,6 +242,9 @@ void Scene::LoadScene(SceneID newScene)
 	case SceneID::DEATH_SCREEN:
 		LoadDeathScreen();
 		break;
+	case SceneID::VICTORY_SCREEN:
+		LoadVictoryScreen();
+		break;
 	default:
 		break;
 	}
@@ -267,6 +273,9 @@ void Scene::UnloadCurrentScene()
 		break;
 	case SceneID::DEATH_SCREEN:
 		UnloadDeathScreen();
+		break;
+	case SceneID::VICTORY_SCREEN:
+		UnloadVictoryScreen();
 		break;
 	}
 }
@@ -789,6 +798,56 @@ void Scene::UpdateDeathScreen(float dt)
 	}
 }
 
+// --- VICTORY SCREEN ---
+
+void Scene::LoadVictoryScreen()
+{
+	//LOG("Loading Victory Screen");
+	Engine::GetInstance().audio->PlayMusic("Assets/Audio/Music/VictoryScreenMusic.wav");
+
+	if (!victoryScreenTexture) deathScreenTexture = Engine::GetInstance().textures->Load("Assets/Textures/GUI/VictoryScreen.jpg");
+
+	if (!menu_btnTexture) menu_btnTexture = Engine::GetInstance().textures->Load("Assets/Textures/GUI/MainMenuButton.png");
+	if (!exit_btnTexture) exit_btnTexture = Engine::GetInstance().textures->Load("Assets/Textures/GUI/ExitButton.png");
+
+
+	int w, h;
+	Engine::GetInstance().window->GetWindowSize(w, h);
+
+	int buttonW = 200;
+	int buttonH = 50;
+	int margin = 75;
+
+	auto btnMenu = Engine::GetInstance().uiManager->CreateUIElement(UIElementType::BUTTON, ID_VICTORY_MENU, " ", { (w / 2) - margin - buttonW, h / 2, buttonW, buttonH }, this);
+	btnMenu->SetTexture(continue_btnTexture);
+
+	auto btnExit = Engine::GetInstance().uiManager->CreateUIElement(UIElementType::BUTTON, ID_VICTORY_EXIT, " ", { (w / 2) + margin, h / 2, buttonW, buttonH }, this);
+	btnExit->SetTexture(menu_btnTexture);
+}
+
+void Scene::UnloadVictoryScreen()
+{
+	//LOG("Unloading Victory Screen");
+	Engine::GetInstance().textures->UnLoad(victoryScreenTexture);
+	victoryScreenTexture = nullptr;
+	for (auto& element : Engine::GetInstance().uiManager->UIElementsList)
+	{
+		element->pendingToDelete = true;
+	}
+	if (menu_btnTexture) { Engine::GetInstance().textures->UnLoad(menu_btnTexture); menu_btnTexture = nullptr; }
+	if (exit_btnTexture) { Engine::GetInstance().textures->UnLoad(exit_btnTexture); exit_btnTexture = nullptr; }
+}
+
+void Scene::UpdateVictoryScreen(float dt)
+{
+	int windowW, windowH;
+	Engine::GetInstance().window->GetWindowSize(windowW, windowH);
+	if (victoryScreenTexture != nullptr)
+	{
+		Engine::GetInstance().render->DrawTextureSized(deathScreenTexture, 0, 0, windowW, windowH);
+	}
+}
+
 
 // *********************************************
 // UI Event Handlers
@@ -813,6 +872,10 @@ bool Scene::OnUIMouseClickEvent(UIElement* uiElement)
 		HandleCreditsUIEvents(uiElement);
 	}
 	else if (currentScene == SceneID::DEATH_SCREEN)
+	{
+		HandleDeathScreenUIEvents(uiElement);
+	}
+	else if (currentScene == SceneID::VICTORY_SCREEN)
 	{
 		HandleDeathScreenUIEvents(uiElement);
 	}
@@ -935,6 +998,23 @@ void Scene::HandleDeathScreenUIEvents(UIElement* uiElement)
 	case ID_DEATH_MENU:
 		UnloadDeathScreen();
 		ChangeScene(SceneID::MAIN_MENU);
+		break;
+	default:
+		break;
+	}
+}
+
+void Scene::HandleVictoryScreenUIEvents(UIElement* uiElement)
+{
+	switch (uiElement->id)
+	{
+	case ID_VICTORY_MENU:
+		UnloadDeathScreen();
+		ChangeScene(SceneID::MAIN_MENU);
+		break;
+	case ID_VICTORY_EXIT:
+		UnloadDeathScreen();
+		Engine::GetInstance().QuitGame();
 		break;
 	default:
 		break;

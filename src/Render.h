@@ -43,6 +43,8 @@ public:
 	// Set background color
 	void SetBackgroundColor(SDL_Color color);
 
+	bool IsOnScreen(const SDL_Rect& rect) const;
+
 public:
 
 	SDL_Renderer* renderer;

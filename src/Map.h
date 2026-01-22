@@ -154,6 +154,9 @@ public:
     int GetTileWidth() const;
     int GetTileHeight() const;
 
+    Vector2D GetCameraPositionInTiles() const;
+    Vector2D GetCameraLimitsInTiles(Vector2D camPosTile) const;
+
 public: 
     Pathfinding* pathfinding;
     std::string mapFileName;
