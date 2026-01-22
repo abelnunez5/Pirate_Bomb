@@ -105,7 +105,7 @@ bool Scene::Update(float dt)
 	if (isPaused && !showSettings)
 	{
 		if (!pauseMenuBackground)
-			pauseMenuBackground = Engine::GetInstance().textures->Load("Assets/Textures/GUI/PauseMenuBase.png");
+			pauseMenuBackground = Engine::GetInstance().textures->Load("Assets/Textures/GUI/PauseMenuBase.png"); 
 
 		if (pauseMenuBackground)
 		{
@@ -623,6 +623,7 @@ void Scene::HandlePauseMenuUIEvents(UIElement* uiElement)
 
 	case ID_PAUSE_SETTINGS:
 		//LOG("Pause: Settings clicked");
+		showSettings = true;
 		UnloadPauseMenuUI();
 		settingsSource = SettingsSource::PAUSE_MENU;
 		LoadSettingsUI();
@@ -648,6 +649,7 @@ void Scene::HandleSettingsUIEvents(UIElement* uiElement)
 	switch (uiElement->id)
 	{
 	case ID_SETTINGS_CLOSE:
+		showSettings = false;
 		UnloadSettingsUI();
 
 		if (settingsSource == SettingsSource::MAIN_MENU)
