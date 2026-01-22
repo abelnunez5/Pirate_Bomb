@@ -25,6 +25,9 @@ struct SDL_Texture;
 #define ID_PAUSE_MENU 12
 #define ID_PAUSE_EXIT 13
 
+#define ID_DEATH_RESTART 15
+#define ID_DEATH_MENU 16
+
 // IDs Settings
 #define ID_SETTINGS_CLOSE 20
 #define ID_SETTINGS_MUSIC 21
@@ -37,7 +40,9 @@ enum class SceneID
 	MAIN_MENU,
 	CREDITS,
 	LEVEL1,
-	LEVEL2
+	LEVEL2,
+	DEATH_SCREEN,
+	VICTORY_SCREEN
 };
 
 enum class SettingsSource
@@ -97,6 +102,7 @@ private:
 	void HandleCreditsUIEvents(UIElement* uiElement);
 	void HandleSettingsUIEvents(UIElement* uiElement);
 	void HandlePauseMenuUIEvents(UIElement* uiElement);
+	void HandleDeathScreenUIEvents(UIElement* uiElement);
 
 	void LoadIntro();
 	void UnloadIntro();
@@ -118,6 +124,10 @@ private:
 	void LoadLevel2();
 	void UnloadLevel2();
 	void UpdateLevel2(float dt);
+
+	void LoadDeathScreen();
+	void UnloadDeathScreen();
+	void UpdateDeathScreen(float dt);
 
 	bool HasSaveGame() const;
 
@@ -170,4 +180,7 @@ private:
 	std::shared_ptr<UIElement> sliderMusic;
 	std::shared_ptr<UIElement> sliderFx;
 	std::shared_ptr<UIElement> toggleFullscreen;
+
+	SDL_Texture* deathScreenTexture = nullptr;
+	SceneID lastLevelPlayed = SceneID::LEVEL1;
 };

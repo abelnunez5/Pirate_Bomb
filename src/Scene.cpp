@@ -86,6 +86,9 @@ bool Scene::Update(float dt)
 	case SceneID::LEVEL2:
 		UpdateLevel2(gameDt);
 		break;
+	case SceneID::DEATH_SCREEN:
+		UpdateDeathScreen(dt);
+		break;
 	}
 
 	if (currentScene != SceneID::MAIN_MENU && settingsSource == SettingsSource::NONE)
@@ -196,6 +199,14 @@ bool Scene::CleanUp()
 
 void Scene::ChangeScene(SceneID newScene)
 {
+	if (newScene == SceneID::DEATH_SCREEN)
+	{
+		if (currentScene == SceneID::LEVEL1 || currentScene == SceneID::LEVEL2)
+		{
+			lastLevelPlayed = currentScene;
+		}
+	}
+
 	moveToNewScene = true;
 	sceneToLoad = newScene;
 }
@@ -218,6 +229,9 @@ void Scene::LoadScene(SceneID newScene)
 		break;
 	case SceneID::LEVEL2:
 		LoadLevel2();
+		break;
+	case SceneID::DEATH_SCREEN:
+		LoadDeathScreen();
 		break;
 	default:
 		break;
@@ -244,6 +258,9 @@ void Scene::UnloadCurrentScene()
 		break;
 	case SceneID::LEVEL2:
 		UnloadLevel2();
+		break;
+	case SceneID::DEATH_SCREEN:
+		UnloadDeathScreen();
 		break;
 	}
 }
@@ -398,7 +415,7 @@ void Scene::UnloadSettingsUI()
 }
 
 // *********************************************
-// Scene Logic (Intro, Main Menu & Levels)
+// Scenes Logic
 // *********************************************
 
 // --- INTRO ---
@@ -717,6 +734,56 @@ void Scene::UnloadLevel2() {
 	player = nullptr;
 }
 
+// --- DEATH SCREEN ---
+
+void Scene::LoadDeathScreen()
+{
+	//LOG("Loading Death Screen");
+	Engine::GetInstance().audio->PlayMusic("Assets/Audio/Music/DeathScreenMusic.wav");
+
+	if (!deathScreenTexture) deathScreenTexture = Engine::GetInstance().textures->Load("Assets/Textures/GUI/DeathScreen.jpg");
+
+	if (!continue_btnTexture) continue_btnTexture = Engine::GetInstance().textures->Load("Assets/Textures/GUI/ContinueButton.png");
+	if (!menu_btnTexture) menu_btnTexture = Engine::GetInstance().textures->Load("Assets/Textures/GUI/MainMenuButton.png");
+
+	int w, h;
+	Engine::GetInstance().window->GetWindowSize(w, h);
+
+	int buttonW = 200;
+	int buttonH = 50;
+	int margin = 75;
+
+	auto btnCont = Engine::GetInstance().uiManager->CreateUIElement(UIElementType::BUTTON, ID_DEATH_RESTART, " ", {(w/2) - margin - buttonW, h/2, buttonW, buttonH}, this);
+	btnCont->SetTexture(continue_btnTexture);
+
+	auto btnMenu = Engine::GetInstance().uiManager->CreateUIElement(UIElementType::BUTTON, ID_DEATH_MENU, " ", {(w/2) + margin, h/2, buttonW, buttonH}, this);
+	btnMenu->SetTexture(menu_btnTexture);
+}
+
+void Scene::UnloadDeathScreen()
+{
+	//LOG("Unloading Death Screen");
+	Engine::GetInstance().textures->UnLoad(deathScreenTexture);
+	deathScreenTexture = nullptr;
+	for (auto& element : Engine::GetInstance().uiManager->UIElementsList)
+	{
+		element->pendingToDelete = true;
+	}
+	if (continue_btnTexture) { Engine::GetInstance().textures->UnLoad(continue_btnTexture); continue_btnTexture = nullptr; }
+	if (menu_btnTexture) { Engine::GetInstance().textures->UnLoad(menu_btnTexture); menu_btnTexture = nullptr; }
+}
+
+void Scene::UpdateDeathScreen(float dt)
+{
+	int windowW, windowH;
+	Engine::GetInstance().window->GetWindowSize(windowW, windowH);
+	if (deathScreenTexture != nullptr)
+	{
+		Engine::GetInstance().render->DrawTextureSized(deathScreenTexture, 0, 0, windowW, windowH);
+	}
+}
+
+
 // *********************************************
 // UI Event Handlers
 // *********************************************
@@ -739,7 +806,11 @@ bool Scene::OnUIMouseClickEvent(UIElement* uiElement)
 	{
 		HandleCreditsUIEvents(uiElement);
 	}
-
+	else if (currentScene == SceneID::DEATH_SCREEN)
+	{
+		HandleDeathScreenUIEvents(uiElement);
+	}
+	
 	return true;
 }
 
@@ -843,6 +914,23 @@ void Scene::HandleSettingsUIEvents(UIElement* uiElement)
 	case ID_SETTINGS_FULLSCREEN:
 		bool isFull = static_cast<UIToggle*>(uiElement)->GetValue();
 		Engine::GetInstance().window->SetFullscreen(isFull);
+		break;
+	}
+}
+
+void Scene::HandleDeathScreenUIEvents(UIElement* uiElement)
+{
+	switch (uiElement->id)
+	{
+	case ID_DEATH_RESTART:
+		UnloadDeathScreen();
+		ChangeScene(lastLevelPlayed);
+		break;
+	case ID_DEATH_MENU:
+		UnloadDeathScreen();
+		ChangeScene(SceneID::MAIN_MENU);
+		break;
+	default:
 		break;
 	}
 }

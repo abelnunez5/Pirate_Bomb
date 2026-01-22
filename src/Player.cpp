@@ -635,16 +635,7 @@ void Player::Death()
 {	
 	Engine::GetInstance().audio->PlayFx(dieFxId);
 
-	pbody->SetPosition((int)respawnPosition.getX(), (int)respawnPosition.getY());
-	Engine::GetInstance().physics->SetLinearVelocity(pbody, { 0.0f, 0.0f });
-
-	currentState = PlayerState::IDLE;
-	anims.SetCurrent("idle");
-	onGround = true;
-	canDoubleJump = false;
-	lives = 3;
-	bombs = 3;
-	//FALTA PANTALLA DE MUERTE
+	Engine::GetInstance().scene->ChangeScene(SceneID::DEATH_SCREEN);
 }
 
 
