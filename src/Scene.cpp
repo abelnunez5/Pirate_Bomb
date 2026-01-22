@@ -657,6 +657,8 @@ void Scene::LoadLevel2() {
 
 	LOG("Loading Level 2");
 
+	Engine::GetInstance().audio->PlayMusic("Assets/Audio/Music/Level2Music.wav");
+
 	Engine::GetInstance().map->Load("Assets/Maps/", "Map2.tmx"); // Cambiar mapa luego
 
 	// Música diferente

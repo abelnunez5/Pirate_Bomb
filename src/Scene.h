@@ -128,7 +128,7 @@ private:
 	SDL_Texture* introTexture = nullptr;
 
 	float introCurrentTime = 0.0f;
-	const float introWaitTime = 3.0f;
+	const float introWaitTime = 2.0f;
 	const float introFadeTime = 1.5f;
 
 	//L03: TODO 3b: Declare a Player attribute

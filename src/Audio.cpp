@@ -108,6 +108,13 @@ bool Audio::Awake() {
 }
 
 bool Audio::CleanUp() {
+
+    if (currentMusicData.buf != nullptr) 
+    {
+        SDL_free(currentMusicData.buf);
+        currentMusicData.buf = nullptr;
+    }
+
     // If audio is inactive or already quit elsewhere, don't touch SDL objects.
     if (!active || !SDL_WasInit(SDL_INIT_AUDIO)) {
         music_stream_ = nullptr;
@@ -148,7 +155,7 @@ bool Audio::CleanUp() {
     return true;
 }
 
-bool Audio::PlayMusic(const char* path, float fadeTime) {
+bool Audio::PlayMusic(const char* path, float fadeTime, bool loop) {
     if (!active) return false;
     if (!EnsureStreams()) return false;
 
@@ -169,6 +176,8 @@ bool Audio::PlayMusic(const char* path, float fadeTime) {
         LOG("Audio: SDL_SetAudioStreamFormat(music) failed: %s", SDL_GetError());
         return false;
     }
+
+    isMusicLooping = loop;
 
     // Queue once (simple play). For looping, requeue when drained (TODO).
     if (!SDL_PutAudioStreamData(music_stream_, music_data_.buf, music_data_.len)) {
@@ -232,3 +241,17 @@ void Audio::SetFxVolume(int volume) {
     if (sfx_stream_) SDL_SetAudioStreamGain(sfx_stream_, gain);
 }
 
+bool Audio::Update(float dt)
+{
+    if (active && music_stream_ && music_data_.buf != nullptr)
+    {
+        if (isMusicLooping)
+        {
+            if (SDL_GetAudioStreamQueued(music_stream_) == 0)
+            {
+                SDL_PutAudioStreamData(music_stream_, music_data_.buf, music_data_.len);
+            }
+        }
+    }
+    return true;
+}
