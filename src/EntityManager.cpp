@@ -190,3 +190,14 @@ void EntityManager::DestroyAllEnemies()
 		}
 	}
 }
+
+void EntityManager::SetEnemiesRendering(bool visible)
+{
+	for (const auto& entity : entities)
+	{
+		for (const auto& entity : entities)
+		{
+			entity->renderable = visible;
+		}
+	}
+}

@@ -105,6 +105,7 @@ bool Render::CleanUp()
 {
 	LOG("Destroying SDL render");
 	SDL_DestroyRenderer(renderer);
+	
 	return true;
 }
 
@@ -365,6 +366,36 @@ bool Render::DrawText(const char* text, int x, int y, int w, int h, SDL_Color co
 
 	return true;
 }
+
+bool Render::DrawText(TTF_Font* font, const char* text, int x, int y, int w, int h, SDL_Color color)
+{
+	if (!font || !text) return false;
+
+	SDL_Surface* surface = TTF_RenderText_Solid(font, text, 0, color);
+	if (!surface) {
+		LOG("RenderText error: %s", SDL_GetError());
+		return false;
+	}
+
+	SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, surface);
+	if (!texture) {
+		SDL_DestroySurface(surface);
+		return false;
+	}
+
+	int tw = (w > 0) ? w : surface->w;
+	int th = (h > 0) ? h : surface->h;
+
+	SDL_FRect dstRect = { (float)x, (float)y, (float)tw, (float)th };
+
+	SDL_RenderTexture(renderer, texture, nullptr, &dstRect);
+
+	SDL_DestroySurface(surface);
+	SDL_DestroyTexture(texture);
+
+	return true;
+}
+
 
 bool Render::IsOnScreen(const SDL_Rect& rect) const
 {	

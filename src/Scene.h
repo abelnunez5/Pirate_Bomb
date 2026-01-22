@@ -161,6 +161,11 @@ private:
 	bool isPaused = false;
 	SettingsSource settingsSource = SettingsSource::NONE;
 
+	float levelTimer = 0.0f;
+	TTF_Font* uiFont = nullptr;
+
+	std::string FormatTime(float timeInMs);
+
 	bool showDebugMenu = false;
 	SDL_Texture* debugMenuTexture = nullptr;
 	int debugMenuW = 0;

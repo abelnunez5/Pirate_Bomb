@@ -36,6 +36,8 @@ public:
 
 	void DestroyAllEnemies();
 
+	void SetEnemiesRendering(bool visible);
+
 public:
 
 	std::list<std::shared_ptr<Entity>> entities;

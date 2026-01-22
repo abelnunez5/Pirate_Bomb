@@ -47,6 +47,12 @@ bool Scene::Start()
 
 	LoadScene(currentScene);
 
+	uiFont = TTF_OpenFont("Assets/Fonts/SpaceMono-Bold.ttf", 24);
+	if (uiFont == nullptr) 
+	{
+		LOG("Error loading font: %s", SDL_GetError());
+	}
+
 	return true;
 }
 
@@ -68,6 +74,11 @@ bool Scene::PreUpdate()
 bool Scene::Update(float dt)
 {	
 	float gameDt = isPaused ? 0.0f : dt;
+
+	if ((currentScene == SceneID::LEVEL1 || currentScene == SceneID::LEVEL2) && !isPaused)
+	{
+		levelTimer += dt;
+	}
 
 	switch (currentScene)
 	{
@@ -99,6 +110,8 @@ bool Scene::Update(float dt)
 		if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_ESCAPE) == KEY_DOWN)
 		{
 			TogglePause();
+
+			Engine::GetInstance().entityManager->SetEnemiesRendering(!isPaused);
 		}
 	}
 
@@ -176,6 +189,25 @@ bool Scene::PostUpdate()
 		Engine::GetInstance().render->DrawTexture(debugMenuTexture, x, y, NULL, 0.0f);
 	}
 
+	if (currentScene == SceneID::LEVEL1 || currentScene == SceneID::LEVEL2)
+	{
+		float seconds = levelTimer / 1000.0f;
+
+		char timeText[32];
+
+		sprintf_s(timeText, 32, "TIME: %.2f", seconds);
+
+		int winW, winH;
+		Engine::GetInstance().window->GetWindowSize(winW, winH);
+		int marginX = 180;
+		int marginY = 20;
+		int posX = winW - marginX;
+
+		SDL_Color color = { 255, 255, 255, 255 };
+
+		Engine::GetInstance().render->DrawText(uiFont, timeText, posX, marginY, 0, 0, color);
+	}
+
 	Engine::GetInstance().entityManager->Draw(Engine::GetInstance().GetDt());
 
 	if (player != nullptr)
@@ -198,6 +230,11 @@ bool Scene::CleanUp()
 	if (mainMenuBackground) Engine::GetInstance().textures->UnLoad(mainMenuBackground);
 	if (pauseMenuBackground) Engine::GetInstance().textures->UnLoad(pauseMenuBackground);
 	if (settingsBackground) Engine::GetInstance().textures->UnLoad(settingsBackground);
+
+	if (uiFont != nullptr) {
+		TTF_CloseFont(uiFont);
+		uiFont = nullptr;
+	}
 
 	return true;
 }
@@ -222,6 +259,11 @@ void Scene::ChangeScene(SceneID newScene)
 
 void Scene::LoadScene(SceneID newScene)
 {
+	if (newScene == SceneID::LEVEL1 || newScene == SceneID::LEVEL2) 
+	{
+		levelTimer = 0.0f;
+	}
+
 	switch (newScene)
 	{
 	case SceneID::INTRO_SCREEN:
@@ -623,11 +665,6 @@ void Scene::LoadLevel1() {
 
 void Scene::UpdateLevel1(float dt) {
 
-	/*if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_ESCAPE) == KEY_DOWN && !showSettings)
-	{
-		TogglePause();
-	}*/
-
 	if (isPaused) return;
 
 	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_F10) == KEY_DOWN)
@@ -635,7 +672,7 @@ void Scene::UpdateLevel1(float dt) {
 		player->ToggleGodMode();
 	}
 
-	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_2) == KEY_DOWN) {
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_F2) == KEY_DOWN) {
 		ChangeScene(SceneID::LEVEL2);
 	}	
 
@@ -713,7 +750,7 @@ void Scene::UpdateLevel2(float dt)
 		player->ToggleGodMode();
 	}
 
-	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_1) == KEY_DOWN)
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_F1) == KEY_DOWN)
 	{
 		ChangeScene(SceneID::LEVEL1);
 	}
@@ -736,6 +773,11 @@ void Scene::UpdateLevel2(float dt)
 			Engine::GetInstance().SetTargetFrameRate(30);
 			LOG("Límite de FPS: 30");
 		}
+	}
+
+	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_V) == KEY_DOWN)
+	{
+		ChangeScene(SceneID::VICTORY_SCREEN);
 	}
 }
 
@@ -805,7 +847,7 @@ void Scene::LoadVictoryScreen()
 	//LOG("Loading Victory Screen");
 	Engine::GetInstance().audio->PlayMusic("Assets/Audio/Music/VictoryScreenMusic.wav");
 
-	if (!victoryScreenTexture) deathScreenTexture = Engine::GetInstance().textures->Load("Assets/Textures/GUI/VictoryScreen.jpg");
+	if (!victoryScreenTexture) victoryScreenTexture = Engine::GetInstance().textures->Load("Assets/Textures/GUI/VictoryScreen.jpg");
 
 	if (!menu_btnTexture) menu_btnTexture = Engine::GetInstance().textures->Load("Assets/Textures/GUI/MainMenuButton.png");
 	if (!exit_btnTexture) exit_btnTexture = Engine::GetInstance().textures->Load("Assets/Textures/GUI/ExitButton.png");
@@ -819,10 +861,10 @@ void Scene::LoadVictoryScreen()
 	int margin = 75;
 
 	auto btnMenu = Engine::GetInstance().uiManager->CreateUIElement(UIElementType::BUTTON, ID_VICTORY_MENU, " ", { (w / 2) - margin - buttonW, h / 2, buttonW, buttonH }, this);
-	btnMenu->SetTexture(continue_btnTexture);
+	btnMenu->SetTexture(menu_btnTexture);
 
 	auto btnExit = Engine::GetInstance().uiManager->CreateUIElement(UIElementType::BUTTON, ID_VICTORY_EXIT, " ", { (w / 2) + margin, h / 2, buttonW, buttonH }, this);
-	btnExit->SetTexture(menu_btnTexture);
+	btnExit->SetTexture(exit_btnTexture);
 }
 
 void Scene::UnloadVictoryScreen()
@@ -877,7 +919,7 @@ bool Scene::OnUIMouseClickEvent(UIElement* uiElement)
 	}
 	else if (currentScene == SceneID::VICTORY_SCREEN)
 	{
-		HandleDeathScreenUIEvents(uiElement);
+		HandleVictoryScreenUIEvents(uiElement);
 	}
 	
 	return true;
@@ -935,6 +977,7 @@ void Scene::HandlePauseMenuUIEvents(UIElement* uiElement)
 	{
 	case ID_PAUSE_RESUME:
 		TogglePause();
+		Engine::GetInstance().entityManager->SetEnemiesRendering(true);
 		break;
 
 	case ID_PAUSE_SETTINGS:

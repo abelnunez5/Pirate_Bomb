@@ -1,6 +1,7 @@
 #include "Window.h"
 #include "Log.h"
 #include "Engine.h"
+#include <SDL3_ttf/SDL_ttf.h>
 
 Window::Window() : Module()
 {
@@ -78,6 +79,7 @@ bool Window::CleanUp()
 	}
 
 	// Quit SDL subsystems
+	TTF_Quit();
 	SDL_Quit();
 	return true;
 }
