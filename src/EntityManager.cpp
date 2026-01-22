@@ -11,6 +11,7 @@
 #include "CanonBall.h"
 #include "Live_item.h"
 #include "Bomb_Item.h"
+#include "JumpExplosion.h"
 
 EntityManager::EntityManager() : Module()
 {
@@ -101,6 +102,10 @@ std::shared_ptr<Entity> EntityManager::CreateEntity(EntityType type)
 	case EntityType::BOMB_ITEM:
 		entity = std::make_shared<Bomb_Item>();
 		break;
+	case EntityType::JUMP_EXPLOSION:
+		entity = std::make_shared<JumpExplosion>(Vector2D(0, 0));
+		break;
+
 	case EntityType::UNKNOWN:
 	default:
 		break;

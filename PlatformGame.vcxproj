@@ -188,6 +188,7 @@
     <ClInclude Include="src\EntityManager.h" />
     <ClInclude Include="src\Input.h" />
     <ClInclude Include="src\Item.h" />
+    <ClInclude Include="src\JumpExplosion.h" />
     <ClInclude Include="src\Live_Item.h" />
     <ClInclude Include="src\Log.h" />
     <ClInclude Include="src\Map.h" />

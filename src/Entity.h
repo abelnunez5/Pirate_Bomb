@@ -14,6 +14,7 @@ enum class EntityType
 	CHECKPOINT,
 	LIVE,
 	BOMB_ITEM,
+	JUMP_EXPLOSION,
 	UNKNOWN
 };
 

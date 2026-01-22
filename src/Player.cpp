@@ -14,6 +14,7 @@
 #include "Enemy.h"
 #include "Live_Item.h"
 #include "bomb_item.h"
+#include "JumpExplosion.h"
 
 #include <algorithm>
 #include <cmath>
@@ -214,9 +215,22 @@ bool Player::DoubleJump() {
 	
 	if (Engine::GetInstance().input->GetKey(SDL_SCANCODE_SPACE) == KEY_DOWN && canDoubleJump == true && onGround == false)
 	{
-		Engine::GetInstance().physics->SetLinearVelocity(pbody, {0,0});
-		currentState = PlayerState::JUMP_PREPARE;
+
+		Engine::GetInstance().physics->SetLinearVelocity(pbody, { 0,0 });
 		Engine::GetInstance().physics->ApplyLinearImpulseToCenter(pbody, 0.0f, -jumpForce, true);
+
+	
+		int px, py;
+		pbody->GetPosition(px, py);
+
+		Vector2D explosionPos((float)px, (float)py + (texH / 2));
+		auto explosion = Engine::GetInstance().entityManager->CreateEntity(EntityType::JUMP_EXPLOSION);
+
+		if (explosion != nullptr) {
+			explosion->position = explosionPos;
+			explosion->Start();
+		}
+
 		anims.SetCurrent("preparaSalto?");
 		onGround = false;
 		canDoubleJump = false;
@@ -224,7 +238,7 @@ bool Player::DoubleJump() {
 		bombs--;
 		return true;
 	}
-	return false;		
+	return false;
 }
 
 void Player::UpdateState(float dt) {
