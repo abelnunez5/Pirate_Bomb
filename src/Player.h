@@ -78,6 +78,11 @@ public:
 	bool canDoubleJump = true;
 	bool isGodMode = false;
 
+	float invulnerabilityTimer = 0.0f;
+	bool isInvulnerable = false;
+	float maxInvulnerabilityTime = 1.0f;
+
+
 	Vector2D respawnPosition;
 
 	//HUD variables
@@ -86,6 +91,8 @@ public:
 	SDL_Texture* hud_bombs = NULL;
 	int lives = 3;
 	int bombs = 3;
+
+
 
 private: 
 	b2Vec2 velocity;

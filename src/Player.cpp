@@ -94,11 +94,32 @@ bool Player::Start() {
 	//initialize audio effect
 	pickCoinFxId = Engine::GetInstance().audio->LoadFx("Assets/Audio/Fx/coin-collision-sound-342335.wav");
 	dieFxId = Engine::GetInstance().audio->LoadFx("Assets/Audio/Fx/Retro Swooosh 02.wav");
+
+
+	//Double Jump Effect
+	std::unordered_map<int, std::string> aliases_doubleJump = { {0,"idle"},{1,"bomb_on"},{11, "explosion"} };
+	anims.LoadFromTSX("Assets/Textures/Pirate Bomb/Sprites/7-Objects/1-BOMB/bomb_item.tsx", aliases_doubleJump);
+
+	anims.SetCurrent("idle");
+
+	anims.SetAnimationLoop("idle", true);
+
+	anims.SetAnimationLoop("bomb_on", false);
+
+	anims.SetAnimationLoop("explosion", false);
+
+	SDL_Texture* texture_doubleJump = Engine::GetInstance().textures->Load("Assets/Textures/Pirate Bomb/Sprites/7-Objects/1-BOMB/bomb_item.png");
 	return true;
 }
 
 bool Player::Update(float dt)
 {
+	if (isInvulnerable) {
+		invulnerabilityTimer -= (dt / 1000.0f); // Restamos segundos
+		if (invulnerabilityTimer <= 0) {
+			isInvulnerable = false;
+		}
+	}
 
 	GetPhysicsValues();
 	Move();
@@ -295,6 +316,11 @@ void Player::Draw(float dt) {
 
 	if (renderable == false) return;
 
+	bool shouldDraw = true;
+	if (isInvulnerable) {
+		shouldDraw = (SDL_GetTicks() / 100) % 2 == 0;
+	}
+
 	anims.Update(dt);
 
 	const SDL_Rect& animFrame = anims.GetCurrentFrame();
@@ -304,19 +330,11 @@ void Player::Draw(float dt) {
 	position.setX((float)x);
 	position.setY((float)y);
 
-	//L10: TODO 7: Center the camera on the player
-	/*Vector2D mapSize = Engine::GetInstance().map->GetMapSizeInPixels();
-	float limitLeft = Engine::GetInstance().render->camera.w / 4;
-	float limitRight = mapSize.getX() - Engine::GetInstance().render->camera.w * 3 / 4;
-	if (position.getX() - limitLeft > 0 && position.getX() < limitRight) {
-		Engine::GetInstance().render->camera.x = -position.getX() + Engine::GetInstance().render->camera.w / 4;
-	}*/
-
 	Vector2D mapSize = Engine::GetInstance().map->GetMapSizeInPixels();
 
 	float screenW = (float)Engine::GetInstance().render->camera.w;
 	float screenH = (float)Engine::GetInstance().render->camera.h;
-	
+
 	// Pos actual de la camara
 	float currentCamX = (float)Engine::GetInstance().render->camera.x;
 	float currentCamY = (float)Engine::GetInstance().render->camera.y;
@@ -345,15 +363,19 @@ void Player::Draw(float dt) {
 	Engine::GetInstance().render->camera.y = (int)newCamY;
 
 
-	if (facingRight)
+	// --- CAMBIO AQUÍ: Envolvemos solo el dibujo del personaje ---
+	if (shouldDraw)
 	{
-		Engine::GetInstance().render->DrawTexture(texture, x - texW / 2, y - texH / 2, &animFrame);
+		if (facingRight)
+		{
+			Engine::GetInstance().render->DrawTexture(texture, x - texW / 2, y - texH / 2, &animFrame);
+		}
+		else
+		{
+			Engine::GetInstance().render->DrawTexture(texture, x - texW / 2, y - texH / 2, &animFrame, 1.0f, 0.0, INT_MAX, INT_MAX, SDL_FLIP_HORIZONTAL);
+		}
 	}
-	else
-	{
-		Engine::GetInstance().render->DrawTexture(texture, x - texW / 2, y - texH / 2, &animFrame,1.0f, 0.0, INT_MAX, INT_MAX, SDL_FLIP_HORIZONTAL);
-	}
-	
+
 	DrawHUD();
 }
 
@@ -432,12 +454,23 @@ void Player::OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB) {
 
 	case ColliderType::CANONBALL:
 		//LOG("Collision CANONBALL");
+		if (isInvulnerable) return;
+
 		if (!isGodMode)
 		{
 			lives--;
 			if (lives <= 0)
 			{
 				Death();
+			}
+			else 
+			{	
+				isInvulnerable = true;
+				invulnerabilityTimer = maxInvulnerabilityTime;
+
+				float pushBack = (facingRight) ? -2.0f : 2.0f;
+				Engine::GetInstance().physics->SetLinearVelocity(pbody, { 0, 0 });
+				Engine::GetInstance().physics->ApplyLinearImpulseToCenter(pbody, pushBack, -3.0f, true);
 			}
 		}
 		break;
@@ -453,21 +486,30 @@ void Player::OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB) {
 		{
 			// Has pisado la cabeza
 			if (enemyEntity != nullptr) {
-				enemyEntity->pendingToDelete = true; // Marcas al enemigo para morir
+				enemyEntity->pendingToDelete = true;
 			}
 
-			// Rebote del jugador (Salto)
-			// Reiniciamos velocidad Y para que el rebote sea consistente (estilo Mario)
+			// Rebote
 			Engine::GetInstance().physics->SetLinearVelocity(pbody, { velocity.x, 0 });
 			Engine::GetInstance().physics->ApplyLinearImpulseToCenter(pbody, 0.0f, -jumpForce * 0.8f, true);
 		}
 		else
 		{
-			// Si tocamos al enemigo con cualquier otra parte Y el enemigo sigue vivo
+			if (isInvulnerable) return;
+
 			lives--;
 			if (lives <= 0)
 			{
 				Death();
+			}
+			else 
+			{
+				isInvulnerable = true;
+				invulnerabilityTimer = maxInvulnerabilityTime;
+
+				float pushBack = (facingRight) ? -2.0f : 2.0f;
+				Engine::GetInstance().physics->SetLinearVelocity(pbody, { 0, 0 });
+				Engine::GetInstance().physics->ApplyLinearImpulseToCenter(pbody, pushBack, -3.0f, true);
 			}
 		}
 		break;
@@ -489,8 +531,6 @@ void Player::OnCollisionEnd(PhysBody* physA, int tagA, PhysBody* physB, int tagB
 	switch (other->ctype)
 	{
 	case ColliderType::PLATFORM:
-
-		// Solo reacciona si los pies dejan de tocar
 		if (playerTag == PLAYER_FEET_TAG)
 		{
 			//LOG("End Collision PLATFORM with FEET");
