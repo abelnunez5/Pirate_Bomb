@@ -106,7 +106,6 @@ bool Pickle::Update(float dt) {
 		GetPhysicsValues();
 		updateState(dt);
 		ApplyPhysics();
-		Draw(dt);
 	}
 	else
 	{
@@ -482,7 +481,6 @@ bool Whale::Update(float dt) {
 		GetPhysicsValues();
 		updateState(dt);
 		ApplyPhysics();
-		Draw(dt);
 	}
 	else
 	{

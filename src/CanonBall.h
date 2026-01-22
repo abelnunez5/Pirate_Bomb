@@ -13,7 +13,7 @@ public:
     bool Start() override;
     bool Update(float dt) override;
     bool CleanUp() override;
-
+    void Draw(float dt) override;
     bool Destroy() override;
 
     void Configure(Vector2D startPos, Vector2D velocity);

@@ -13,6 +13,7 @@ public:
 	bool Awake();
 	bool Start();
 	bool Update(float dt);
+	void Draw(float dt) override;
 	bool CleanUp();
 
 	//void OnCollision(PhysBody* physA, int tagA, PhysBody* physB, int tagB) override;

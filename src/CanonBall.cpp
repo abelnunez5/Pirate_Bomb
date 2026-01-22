@@ -50,13 +50,22 @@ bool CanonBall::Update(float dt)
 		position.setX((float)x);
 		position.setY((float)y);
 
-		if (texture != nullptr) 
+		/*if (texture != nullptr) 
 		{
 			Engine::GetInstance().render->DrawTexture(texture, x - texW / 2, y - texH / 2, nullptr);
-		}		
+		}*/		
 	}
 
 	return true;
+}
+
+void CanonBall::Draw(float dt)
+{
+	if (pbody != nullptr && texture != nullptr)
+	{
+		// Usamos la posición guardada en la entidad (que se actualizó en el Update)
+		Engine::GetInstance().render->DrawTexture(texture, (int)position.getX() - texW / 2, (int)position.getY() - texH / 2, nullptr);
+	}
 }
 
 bool CanonBall::CleanUp()

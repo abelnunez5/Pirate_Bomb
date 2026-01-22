@@ -112,7 +112,7 @@ bool Canon::Update(float dt)
         }
     }
 
-    if (texture != nullptr)
+    /*if (texture != nullptr)
     {
         const SDL_Rect& rect = anims.GetCurrentFrame();
 
@@ -128,10 +128,31 @@ bool Canon::Update(float dt)
         {
             isFacingRight = false;
             Engine::GetInstance().render->DrawTexture(texture, x - (rect.w / 2), y - (rect.h / 2), &rect);
-        }        
-    }
+        }
+    }*/
 
     return true;
+}
+
+void Canon::Draw(float dt)
+{
+    if (texture != nullptr)
+    {
+        const SDL_Rect& rect = anims.GetCurrentFrame();
+        int x, y;
+        pbody->GetPosition(x, y);
+
+        if (this->name == "CanonR")
+        {
+            isFacingRight = true;
+            Engine::GetInstance().render->DrawTexture(texture, x - (rect.w / 2), y - (rect.h / 2), &rect, 1.0f, 0.0, INT_MAX, INT_MAX, SDL_FLIP_HORIZONTAL);
+        }
+        else
+        {
+            isFacingRight = false;
+            Engine::GetInstance().render->DrawTexture(texture, x - (rect.w / 2), y - (rect.h / 2), &rect);
+        }
+    }
 }
 
 bool Canon::CleanUp()
