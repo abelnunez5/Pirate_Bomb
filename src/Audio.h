@@ -36,6 +36,9 @@ public:
     void SetMusicVolume(int volume);
     void SetFxVolume(int volume);
 
+    int GetMusicVolume() const { return musicVolume; }
+    int GetFxVolume() const { return fxVolume; }
+
 private:
 
     struct SoundData {
@@ -61,4 +64,7 @@ private:
     void FreeSound(SoundData& s);
     bool EnsureDeviceOpen();
     bool EnsureStreams();
+
+    int musicVolume = 50;
+    int fxVolume = 50;
 };

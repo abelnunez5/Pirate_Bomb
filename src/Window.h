@@ -29,6 +29,8 @@ public:
 
 	void SetFullscreen(bool fullscreen);
 
+	bool IsFullscreen() const { return fullscreen; }
+
 public:
 	// The window we'll be rendering to
 	SDL_Window* window;
@@ -37,4 +39,6 @@ public:
 	int width = 1280;
 	int height = 720;
 	int scale = 1;
+
+	bool fullscreen = false;
 };

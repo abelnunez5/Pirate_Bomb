@@ -219,11 +219,15 @@ bool Audio::PlayFx(int id, int repeat) {
 }
 
 void Audio::SetMusicVolume(int volume) {
+    musicVolume = volume;
+
     float gain = (float)volume / 100.0f;
     if (music_stream_) SDL_SetAudioStreamGain(music_stream_, gain);
 }
 
 void Audio::SetFxVolume(int volume) {
+    fxVolume = volume;
+
     float gain = (float)volume / 100.0f;
     if (sfx_stream_) SDL_SetAudioStreamGain(sfx_stream_, gain);
 }

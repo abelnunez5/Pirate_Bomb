@@ -99,7 +99,9 @@ int Window::GetScale() const
 	return scale;
 }
 
-void Window::SetFullscreen(bool fullscreen) {
+void Window::SetFullscreen(bool value) {
+	fullscreen = value;
+
 	if (fullscreen) {
 		SDL_SetWindowFullscreen(window, true);
 	}

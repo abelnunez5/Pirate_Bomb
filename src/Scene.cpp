@@ -101,6 +101,17 @@ bool Scene::Update(float dt)
 
 			Engine::GetInstance().render->DrawTexture(settingsBackground, (winW / 2) - (w / 2), (winH / 2) - (h / 2), nullptr, 0.0f);
 		}
+
+		if (sliderMusic)
+		{
+			int vol = std::static_pointer_cast<UISlider>(sliderMusic)->GetValue();
+			Engine::GetInstance().audio->SetMusicVolume(vol);
+		}
+		if (sliderFx)
+		{
+			int vol = std::static_pointer_cast<UISlider>(sliderFx)->GetValue();
+			Engine::GetInstance().audio->SetFxVolume(vol);
+		}
 	}
 	if (isPaused && !showSettings)
 	{
@@ -334,22 +345,29 @@ void Scene::LoadSettingsUI()
 		Engine::GetInstance().textures->GetSize(texCloseBtn, cw, ch);
 		ch /= 4;
 	}
-	btnSettingsClose = Engine::GetInstance().uiManager->CreateUIElement(UIElementType::BUTTON, ID_SETTINGS_CLOSE, "", { x + bgW - (cw/2) - 15, y - (ch / 2) + 15, cw, ch}, this);
+	btnSettingsClose = Engine::GetInstance().uiManager->CreateUIElement(UIElementType::BUTTON, ID_SETTINGS_CLOSE, " ", { x + bgW - (cw/2) - 15, y - (ch / 2) + 15, cw, ch}, this);
 	btnSettingsClose->SetTexture(texCloseBtn);
 
-	sliderMusic = Engine::GetInstance().uiManager->CreateUIElement(UIElementType::SLIDER, ID_SETTINGS_MUSIC, "Music", { x + 75, y + 100, 250, 30 }, this);
+	sliderMusic = Engine::GetInstance().uiManager->CreateUIElement(UIElementType::SLIDER, ID_SETTINGS_MUSIC, " ", { x + 75, y + 100, 250, 30 }, this);
 	sliderMusic->SetTexture(texMusicSliderKnob);
+	int currentMusicVol = Engine::GetInstance().audio->GetMusicVolume();
+	std::static_pointer_cast<UISlider>(sliderMusic)->SetValue(currentMusicVol);
 
-	sliderFx = Engine::GetInstance().uiManager->CreateUIElement(UIElementType::SLIDER, ID_SETTINGS_FX, "FX", { x + 75, y + 223, 250, 30 }, this);
+	sliderFx = Engine::GetInstance().uiManager->CreateUIElement(UIElementType::SLIDER, ID_SETTINGS_FX, " ", { x + 75, y + 223, 250, 30 }, this);
 	sliderFx->SetTexture(texFXSliderKnob);
+	int currentFxVol = Engine::GetInstance().audio->GetFxVolume();
+	std::static_pointer_cast<UISlider>(sliderFx)->SetValue(currentFxVol);
 
 	int tw = 60, th = 30;
-	if (texToggle) {
+	if (texToggle) 
+	{
 		Engine::GetInstance().textures->GetSize(texToggle, tw, th);
 		tw /= 2;
 	}
-	toggleFullscreen = Engine::GetInstance().uiManager->CreateUIElement(UIElementType::TOGGLE, ID_SETTINGS_FULLSCREEN, "Fullscreen", { x + 265, y + 307, tw, th }, this);
+	toggleFullscreen = Engine::GetInstance().uiManager->CreateUIElement(UIElementType::TOGGLE, ID_SETTINGS_FULLSCREEN, " ", { x + 265, y + 307, tw, th }, this);
 	toggleFullscreen->SetTexture(texToggle);
+	bool isFull = Engine::GetInstance().window->IsFullscreen();
+	std::static_pointer_cast<UIToggle>(toggleFullscreen)->SetValue(isFull);
 }
 
 void Scene::UnloadSettingsUI()
