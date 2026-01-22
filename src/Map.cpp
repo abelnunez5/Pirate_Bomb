@@ -7,6 +7,7 @@
 #include "Physics.h"
 #include "EntityManager.h"
 #include "Checkpoint.h"
+#include "Door.h"
 
 #include <math.h>
 #include <vector>
@@ -545,6 +546,31 @@ void Map::LoadEntities(std::shared_ptr<Player>& player) {
                     bombItem->Awake();
                     bombItem->Start();
 				}
+                else if (entityType == "Door")
+                {
+                    std::shared_ptr<Entity> e = Engine::GetInstance().entityManager->CreateEntity(EntityType::DOOR);
+                    std::shared_ptr<Door> door = std::dynamic_pointer_cast<Door>(e);
+
+                    door->position = Vector2D(x, y);
+                    door->name = name;
+
+                    pugi::xml_node properties = objectNode.child("properties");
+                    if (properties)
+                    {
+                        for (pugi::xml_node prop : properties.children("property"))
+                        {
+                            std::string propName = prop.attribute("name").as_string();
+                            if (propName == "isExitDoor")
+                            {
+                                bool isExit = prop.attribute("value").as_bool();
+                                door->SetIsExit(isExit);
+                            }
+                        }
+                    }
+
+                    door->Awake();
+                    door->Start();
+                    }
             }
         }
     }

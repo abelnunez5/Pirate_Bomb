@@ -87,6 +87,8 @@ public:
 	void UnloadCurrentScene();
 	void LoadScene(SceneID newScene);
 
+	SceneID GetCurrentScene() const { return currentScene; }
+
 private:
 
 	void LoadMainMenuUI();
