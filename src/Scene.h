@@ -18,6 +18,8 @@ struct SDL_Texture;
 #define ID_CREDITS 4
 #define ID_EXIT 5
 
+#define ID_CREDITS_BACK 6 
+
 #define ID_PAUSE_RESUME 10
 #define ID_PAUSE_SETTINGS 11
 #define ID_PAUSE_MENU 12
@@ -33,6 +35,7 @@ enum class SceneID
 {
 	INTRO_SCREEN,
 	MAIN_MENU,
+	CREDITS,
 	LEVEL1,
 	LEVEL2
 };
@@ -91,13 +94,17 @@ private:
 	void UnloadSettingsUI();
 
 	void HandleMainMenuUIEvents(UIElement* uiElement);
+	void HandleCreditsUIEvents(UIElement* uiElement);
 	void HandleSettingsUIEvents(UIElement* uiElement);
 	void HandlePauseMenuUIEvents(UIElement* uiElement);
 
 	void LoadMainMenu();
 	void UnloadMainMenu();
 	void UpdateMainMenu(float dt);
-	
+
+	void LoadCredits();
+	void UnloadCredits();
+	void UpdateCredits(float dt);	
 
 	void LoadLevel1();
 	void UnloadLevel1();
@@ -111,11 +118,6 @@ private:
 	bool HasSaveGame() const;
 
 	void TogglePause();
-
-	void UnloadSettingsMenu();
-	void UpdateSettingsMenu(float dt);
-
-	void SetPreviousUIState(bool enable);
 
 private:
 
@@ -141,6 +143,7 @@ private:
 	SDL_Texture* credits_btnTexture = nullptr;
 	SDL_Texture* exit_btnTexture = nullptr;
 
+	SDL_Texture* creditsBackground = nullptr;
 
 	SDL_Texture* pauseMenuBackground = nullptr;
 	SDL_Texture* settingsBackground = nullptr;

@@ -82,7 +82,15 @@ void Bomb_Item::OnPicked()
 
 bool Bomb_Item::CleanUp()
 {
+	if (pbody != nullptr) {
+		Engine::GetInstance().physics->DeletePhysBody(pbody);
+		pbody = nullptr;
+	}
 
+	if (texture != nullptr) {
+		Engine::GetInstance().textures->UnLoad(texture);
+		texture = nullptr;
+	}
 	return true;
 }
 

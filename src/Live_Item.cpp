@@ -81,7 +81,14 @@ void Live_Item::OnPicked()
 
 bool Live_Item::CleanUp()
 {
-	
+	if (pbody != nullptr) {
+		Engine::GetInstance().physics->DeletePhysBody(pbody);
+		pbody = nullptr;
+	}
+	if (texture != nullptr) {
+		Engine::GetInstance().textures->UnLoad(texture);
+		texture = nullptr;
+	}
 	return true;
 }
 

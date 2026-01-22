@@ -397,7 +397,7 @@ void Physics::DeletePhysBody(PhysBody* physBody)
 {
 	if (B2_IS_NULL(world)) return; // world already destroyed
 
-    if (physBody && !B2_IS_NULL(physBody->body) && physBody->listener && physBody->listener->active)
+    if (physBody && !B2_IS_NULL(physBody->body) && physBody->listener)
     {
         // Don’t change contact/sensor flags here (can mismatch event buffers).
         // Just clear user data so late events won’t dereference a dangling PhysBody*.

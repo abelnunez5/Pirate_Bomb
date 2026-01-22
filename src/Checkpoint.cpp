@@ -67,11 +67,26 @@ bool Checkpoint::Update(float dt)
 
 bool Checkpoint::CleanUp() 
 {
-    auto it = std::remove(allCheckpoints.begin(), allCheckpoints.end(), this);
-    allCheckpoints.erase(it, allCheckpoints.end());
+    if (!allCheckpoints.empty())
+    {
+        auto it = std::remove(allCheckpoints.begin(), allCheckpoints.end(), this);
+        if (it != allCheckpoints.end()) {
+            allCheckpoints.erase(it, allCheckpoints.end());
+        }
+    }
 
-    Engine::GetInstance().textures->UnLoad(texture);
-    Engine::GetInstance().physics->DeletePhysBody(pbody);
+    if (texture != nullptr)
+    {
+        Engine::GetInstance().textures->UnLoad(texture);
+        texture = nullptr;
+    }
+
+    if (pbody != nullptr) 
+    {
+        Engine::GetInstance().physics->DeletePhysBody(pbody);
+        pbody = nullptr;
+    }
+
     return true;
 }
 

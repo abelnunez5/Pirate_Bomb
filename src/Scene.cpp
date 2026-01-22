@@ -73,6 +73,9 @@ bool Scene::Update(float dt)
 	case SceneID::MAIN_MENU:
 		UpdateMainMenu(dt);
 		break;
+	case SceneID::CREDITS:
+		UpdateCredits(dt);
+		break;
 	case SceneID::LEVEL1:
 		UpdateLevel1(gameDt);
 		break;
@@ -202,6 +205,9 @@ void Scene::LoadScene(SceneID newScene)
 	case SceneID::MAIN_MENU:
 		LoadMainMenu();
 		break;
+	case SceneID::CREDITS:
+		LoadCredits();
+		break;
 	case SceneID::LEVEL1:
 		LoadLevel1();
 		break;
@@ -222,11 +228,12 @@ void Scene::UnloadCurrentScene()
 	case SceneID::MAIN_MENU:
 		UnloadMainMenu();
 		break;
-
+	case SceneID::CREDITS:
+		UnloadCredits();
+		break;
 	case SceneID::LEVEL1:
 		UnloadLevel1();
 		break;
-
 	case SceneID::LEVEL2:
 		UnloadLevel2();
 		break;
@@ -455,6 +462,53 @@ void Scene::UpdateMainMenu(float dt)
 	}
 }
 
+// --- CREDITS ---
+
+void Scene::LoadCredits()
+{
+	LOG("Loading Credits");
+
+	if (!creditsBackground) creditsBackground = Engine::GetInstance().textures->Load("Assets/Textures/GUI/CreditsBG.jpg");
+	if (!menu_btnTexture) menu_btnTexture = Engine::GetInstance().textures->Load("Assets/Textures/GUI/MainMenuButton.png");
+
+	int w, h;
+	Engine::GetInstance().window->GetWindowSize(w, h);
+
+	int buttonW = 200;
+	int buttonH = 50;
+	int margin = 50;
+
+	SDL_Rect backButtonRect = { w - buttonW - margin, h - buttonH - margin, buttonW, buttonH };
+	auto btnBack =  Engine::GetInstance().uiManager->CreateUIElement(UIElementType::BUTTON, ID_CREDITS_BACK, " ", backButtonRect, this);
+	btnBack->SetTexture(menu_btnTexture);
+}
+
+void Scene::UnloadCredits()
+{
+	//LOG("Unloading Credits");
+	Engine::GetInstance().textures->UnLoad(creditsBackground);
+	creditsBackground = nullptr;
+
+	for (auto& element : Engine::GetInstance().uiManager->UIElementsList)
+	{
+		element->pendingToDelete = true;
+	}
+
+	if (menu_btnTexture) { Engine::GetInstance().textures->UnLoad(menu_btnTexture); menu_btnTexture = nullptr; }
+}
+
+void Scene::UpdateCredits(float dt)
+{
+	int windowW, windowH;
+	Engine::GetInstance().window->GetWindowSize(windowW, windowH);
+
+	if (creditsBackground != nullptr)
+	{
+		Engine::GetInstance().render->DrawTextureSized(creditsBackground, 0, 0, windowW, windowH);
+	}
+}
+
+
 // --- LEVEL 1 ---
 
 void Scene::LoadLevel1() {
@@ -595,6 +649,10 @@ bool Scene::OnUIMouseClickEvent(UIElement* uiElement)
 	{
 		HandleMainMenuUIEvents(uiElement);
 	}
+	else if (currentScene == SceneID::CREDITS)
+	{
+		HandleCreditsUIEvents(uiElement);
+	}
 
 	return true;
 }
@@ -619,12 +677,26 @@ void Scene::HandleMainMenuUIEvents(UIElement* uiElement)
 		break;
 	case ID_CREDITS: // Credits Button
 		//LOG("Main Menu: Credits clicked!");
-		// Credits logic
+		ChangeScene(SceneID::CREDITS);
 		break;
 	case ID_EXIT: // Exit Button
 		//LOG("Main Menu: Exit clicked!");
 		//UnloadCurrentScene();
 		Engine::GetInstance().QuitGame();
+		break;
+	default:
+		break;
+	}
+}
+
+void Scene::HandleCreditsUIEvents(UIElement* uiElement)
+{
+	switch (uiElement->id)
+	{
+	case ID_CREDITS_BACK:
+		//LOG("Credits: Back to Main Menu clicked!");
+		UnloadCredits();
+		ChangeScene(SceneID::MAIN_MENU);
 		break;
 	default:
 		break;
@@ -699,23 +771,6 @@ Vector2D Scene::GetPlayerPosition() {
 	}
 	return Vector2D(0, 0);
 }
-
-//void Scene::SetPreviousUIState(bool enable)
-//{
-//	for (auto& ui : Engine::GetInstance().uiManager->UIElementsList)
-//	{
-//		if (ui->id >= ID_SETTINGS_CLOSE && ui->id <= ID_SETTINGS_FULLSCREEN) continue;
-//
-//		if (enable) 
-//		{
-//			ui->state = UIElementState::NORMAL;
-//		}
-//		else 
-//		{
-//			ui->state = UIElementState::DISABLED;
-//		}
-//	}
-//}
 
 bool Scene::HasSaveGame() const
 {

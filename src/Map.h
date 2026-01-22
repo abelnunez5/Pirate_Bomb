@@ -17,6 +17,11 @@ struct Properties
 
     std::list<Property*> propertyList;
 
+    Properties() {}
+
+    Properties(const Properties&) = delete;
+    Properties& operator=(const Properties&) = delete;
+
     ~Properties()
     {
         for (const auto& property : propertyList)

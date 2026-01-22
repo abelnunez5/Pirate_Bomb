@@ -120,12 +120,17 @@ bool Map::CleanUp()
 
     colliderList.clear();
 
+    mapLoaded = false;
     return true;
 }
 
 // Load new map
 bool Map::Load(std::string path, std::string fileName)
 {
+    if (mapLoaded) {
+        CleanUp();
+    }
+
     bool ret = false;
 
     // Assigns the name of the map file and the path
