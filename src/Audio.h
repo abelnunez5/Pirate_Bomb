@@ -25,7 +25,7 @@ public:
 	bool CleanUp();
 
 	// Play a music file
-	bool PlayMusic(const char* path, float fadeTime = DEFAULT_MUSIC_FADE_TIME);
+	bool PlayMusic(const char* path, float fadeTime = DEFAULT_MUSIC_FADE_TIME, bool loop = true);
 
 	// Load a WAV in memory
 	int LoadFx(const char* path);
@@ -38,6 +38,8 @@ public:
 
     int GetMusicVolume() const { return musicVolume; }
     int GetFxVolume() const { return fxVolume; }
+
+    bool Update(float dt) override;
 
 private:
 
@@ -64,6 +66,9 @@ private:
     void FreeSound(SoundData& s);
     bool EnsureDeviceOpen();
     bool EnsureStreams();
+
+    SoundData currentMusicData = {};
+    bool isMusicLooping = false; 
 
     int musicVolume = 50;
     int fxVolume = 50;
