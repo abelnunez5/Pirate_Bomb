@@ -8,6 +8,7 @@
 #include "EntityManager.h"
 #include "Checkpoint.h"
 #include "Door.h"
+#include "Window.h"
 
 #include <math.h>
 #include <vector>
@@ -40,6 +41,19 @@ bool Map::Update(float dt)
 
     if (mapLoaded) {
 
+        Vector2D camPos = GetCameraPositionInTiles();
+        Vector2D camLimit = GetCameraLimitsInTiles(camPos);
+
+        int startX = (int)camPos.getX();
+        int startY = (int)camPos.getY();
+        int endX = (int)camLimit.getX();
+        int endY = (int)camLimit.getY();
+
+        if (startX < 0) startX = 0;
+        if (startY < 0) startY = 0;
+        if (endX > mapData.width) endX = mapData.width;
+        if (endY > mapData.height) endY = mapData.height;
+
         // L07 TODO 5: Prepare the loop to draw all tiles in a layer + DrawTexture()
         // iterate all tiles in a layer
         for (const auto& mapLayer : mapData.layers) {
@@ -48,8 +62,8 @@ bool Map::Update(float dt)
 
             //L09 TODO 7: Check if the property Draw exist get the value, if it's true draw the lawyer
             if (drawProp == NULL || (drawProp != NULL && drawProp->value == true)) {
-                for (int i = 0; i < mapData.width; i++) {
-                    for (int j = 0; j < mapData.height; j++) {
+                for (int i = startX; i < endX; i++) {
+                    for (int j = startY; j < endY; j++) {
 
                         // L07 TODO 9: Complete the draw function
 
@@ -570,7 +584,7 @@ void Map::LoadEntities(std::shared_ptr<Player>& player) {
 
                     door->Awake();
                     door->Start();
-                    }
+                }
             }
         }
     }
@@ -775,8 +789,6 @@ bool Map::IsGridWalkable(int tileX, int tileY) const
     return true;
 }
 
-
-
 Vector2D Map::GetMapSizeInTiles() const {
     return Vector2D((float)mapData.width, (float)mapData.height);
 }
@@ -797,4 +809,33 @@ MapLayer* Map::GetNavigationLayer() {
         }
     }
     return mapData.layers.front();
+}
+
+Vector2D Map::GetCameraPositionInTiles() const
+{
+    int camX = -Engine::GetInstance().render->camera.x;
+    int camY = -Engine::GetInstance().render->camera.y;
+
+    int tileX = camX / mapData.tileWidth;
+    int tileY = camY / mapData.tileHeight;
+
+    return Vector2D((float)tileX, (float)tileY);
+}
+
+Vector2D Map::GetCameraLimitsInTiles(Vector2D camPosTile) const
+{
+    // Obtenemos el tamaño de la ventana
+    int w, h;
+    Engine::GetInstance().window->GetWindowSize(w, h);
+    int scale = Engine::GetInstance().window->GetScale();
+
+    int viewW = w / scale;
+    int viewH = h / scale;
+
+    int tilesW = viewW / mapData.tileWidth;
+    int tilesH = viewH / mapData.tileHeight;
+
+    int margin = 2; // Cambiar margen si se quiere comprobar que el fustrum culling funciona
+
+    return Vector2D(camPosTile.getX() + tilesW + margin, camPosTile.getY() + tilesH + margin);
 }

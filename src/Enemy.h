@@ -83,6 +83,9 @@ private:
 	};
 
 	PickleState currentState = PickleState::IDLE;
+ 
+	float pathfindingTimer = 0.0f;
+	float timeBetweenPathfinding = 0.5f;
 };
 
 class Whale : public Entity
@@ -148,4 +151,7 @@ private:
 	};
 
 	WhaleStates currentState = WhaleStates::IDLE;
+
+	float pathfindingTimer = 0.0f;
+	float timeBetweenPathfinding = 0.5f;
 };

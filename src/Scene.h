@@ -28,6 +28,9 @@ struct SDL_Texture;
 #define ID_DEATH_RESTART 15
 #define ID_DEATH_MENU 16
 
+#define ID_VICTORY_MENU 17
+#define ID_VICTORY_EXIT 18
+
 // IDs Settings
 #define ID_SETTINGS_CLOSE 20
 #define ID_SETTINGS_MUSIC 21
@@ -105,6 +108,7 @@ private:
 	void HandleSettingsUIEvents(UIElement* uiElement);
 	void HandlePauseMenuUIEvents(UIElement* uiElement);
 	void HandleDeathScreenUIEvents(UIElement* uiElement);
+	void HandleVictoryScreenUIEvents(UIElement* uiElement);
 
 	void LoadIntro();
 	void UnloadIntro();
@@ -130,6 +134,10 @@ private:
 	void LoadDeathScreen();
 	void UnloadDeathScreen();
 	void UpdateDeathScreen(float dt);
+
+	void LoadVictoryScreen();
+	void UnloadVictoryScreen();
+	void UpdateVictoryScreen(float dt);
 
 	bool HasSaveGame() const;
 
@@ -185,4 +193,6 @@ private:
 
 	SDL_Texture* deathScreenTexture = nullptr;
 	SceneID lastLevelPlayed = SceneID::LEVEL1;
+
+	SDL_Texture* victoryScreenTexture = nullptr;
 };

@@ -89,16 +89,37 @@ bool Pickle::Start() {
 }
 
 bool Pickle::Update(float dt) {
+
+	SDL_Rect enemyRect = { (int)position.getX(), (int)position.getY(), texW, texH };
+
+	bool isVisible = Engine::GetInstance().render->IsOnScreen(enemyRect);
+
+	if (isVisible) {
+
+		pathfindingTimer += dt;
+		if (pathfindingTimer >= timeBetweenPathfinding)
+		{
+			pathfinding();
+			pathfindingTimer = 0.0f;
+		}
+
+		GetPhysicsValues();
+		updateState(dt);
+		ApplyPhysics();
+		Draw(dt);
+	}
+	else
+	{
+		int x, y;
+		pbody->GetPosition(x, y);
+		position.setX((float)x);
+		position.setY((float)y);
+	}
+	
 	int x, y;
 	pbody->GetPosition(x, y);
 	position.setX((float)x);
 	position.setY((float)y);
-
-	GetPhysicsValues();
-	pathfinding();
-	updateState(dt);
-	ApplyPhysics();
-	Draw(dt);
 
 	return true;
 }
@@ -446,15 +467,35 @@ bool Whale::Start() {
 }
 
 bool Whale::Update(float dt) {
+	SDL_Rect enemyRect = { (int)position.getX(), (int)position.getY(), texW, texH };
+
+	bool isVisible = Engine::GetInstance().render->IsOnScreen(enemyRect);
+
+	if (isVisible) 
+	{
+		pathfindingTimer += dt;
+		if (pathfindingTimer >= timeBetweenPathfinding) 
+		{
+			pathfinding();
+			pathfindingTimer = 0.0f;
+		}
+		GetPhysicsValues();
+		updateState(dt);
+		ApplyPhysics();
+		Draw(dt);
+	}
+	else
+	{
+		int x, y;
+		pbody->GetPosition(x, y);
+		position.setX((float)x);
+		position.setY((float)y);
+	}
+
 	int x, y;
 	pbody->GetPosition(x, y);
 	position.setX((float)x);
 	position.setY((float)y);
-	pathfinding();
-	GetPhysicsValues();
-	updateState(dt);
-	ApplyPhysics();
-	Draw(dt);
 
 	return true;
 }
