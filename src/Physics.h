@@ -36,6 +36,7 @@ enum class ColliderType {
     DEATH_ZONE,
     LIVE,
 	BOMB_ITEM,
+    DOOR,
     UNKNOWN
     // ..
 };
